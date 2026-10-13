@@ -88,6 +88,24 @@ tablet with a finger.
 | T | Show or hide the toolbar |
 | F | Full screen |
 
+## Open PDFs from the Finder (Open With)
+
+Installed as an app from **Chrome or Edge** (or another Chromium browser, such as Brave) on a computer, BDLT PDF Presenter (and BDLT PDF Viewer)
+is offered for PDF files: right-click a PDF in the Finder (or the Explorer on Windows), choose
+**Open With › BDLT PDF Presenter**. Each file opens in its own window, and Reload reads it again
+after it changed on disk. To make it the default for PDFs on a Mac: Get Info on a PDF, Open with,
+choose the app, Change All.
+
+1. Open the presenter's address in Chrome or Edge.
+2. Install it: in Chrome, the install icon at the right of the address bar, or ⋮ › Cast, save and
+   share › Install page as app; in Edge, … › Apps › Install this site as an app.
+3. The first time a PDF is opened this way, the browser asks once whether the app may open it.
+
+This comes from `file_handlers` in `public/manifest.webmanifest` (`manifest-viewer.webmanifest`
+for the viewer). Only Chromium browsers on computers offer it: an app added with Safari's Add to
+Dock, or to an iPad's Home Screen, is not offered for files; there, use Open or drag the file in.
+A shortcut made before this release (no manifest then) has to be removed and installed again.
+
 ## Live preview while editing slides
 
 ```bash

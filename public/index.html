@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -425,6 +426,7 @@ if (LITE) {
   document.querySelector('#splash h1').textContent = APP_NAME;
   document.querySelector('#bar').setAttribute('aria-label', APP_NAME + ' controls');
   const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = 'BDLT Viewer';
+  const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = 'manifest-viewer.webmanifest';
   const a = document.querySelector('meta[name="application-name"]'); if (a) a.content = APP_NAME;
 }
 // ---------- which controls are shown ----------
@@ -1106,10 +1108,13 @@ sheet.addEventListener('pointerup', () => { sheetG = null; });
 sheet.addEventListener('pointercancel', () => { sheetG = null; });
 
 // ---------- loading ----------
+let loadTok = 0;   // a PDF asked for later wins over one still being read
 async function loadBytes(bytes, name, opts = {}) {
+  const tok = ++loadTok;
   try {
     if (!AUDIENCE && !opts.quiet) toast('Opening ' + name + '…', 1500);
     const doc = await pdfjsLib.getDocument({ data: bytes.slice(), verbosity: opts.quiet ? 0 : 1 }).promise;
+    if (tok !== loadTok) { doc.destroy(); return false; }
     if (pdfDoc) pdfDoc.destroy();
     pdfDoc = doc; pdfBytes = bytes; fileName = name; numPages = doc.numPages;
     const keepSig = savedSig; ink = new Map(); hist = new Map(); redoStack.clear(); savedSig = 0; cache.clear(); vps.clear(); thumbQueue.length = 0;
@@ -2093,8 +2098,18 @@ if (AUDIENCE && chan) {
   setTool(settings.pencil ? 'pen' : 'hand');
   if (SOLO || presenterBlocker()) settings.presenter = false;
   updatePresenterUi();
+  // Installed as an app from Chrome or Edge, the app is offered for PDFs (Open With in the
+  // Finder or Explorer, see manifest.webmanifest): the file arrives here, with a handle that
+  // lets Reload read it again.
+  let launched = false;
+  if ('launchQueue' in window && !EMBED) window.launchQueue.setConsumer(async p => {
+    const h = p && p.files && p.files.find(f => f.kind === 'file' && /\.pdf$/i.test(f.name));
+    if (!h) return;
+    launched = true;
+    try { await openLocal(await h.getFile(), h); } catch (e) { console.error(e); toast('This file could not be opened.'); }
+  });
   if (PDF_URL) openFromUrl();
-  else sampleDeck().then(b => loadBytes(new Uint8Array(b), HOME_NAME)).catch(e => { console.error(e); toast('Open a PDF to begin'); });
+  else sampleDeck().then(b => { if (!launched) return loadBytes(new Uint8Array(b), HOME_NAME); }).catch(e => { console.error(e); toast('Open a PDF to begin'); });
 }
 })();
 </script>

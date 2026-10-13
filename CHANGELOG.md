@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Open With: installed as an app from Chrome or Edge on a computer, the presenter and the viewer
+  are offered for PDF files in the Finder (or the Explorer). Each file opens in its own window,
+  and Reload follows changes to it. New `public/manifest.webmanifest` and
+  `manifest-viewer.webmanifest`; the deployments point viewer.html to the second.
+- A PDF asked for later now always wins over one still being read (the guide deck no longer
+  replaces a file opened at the start).
+
+### Changed
+- Packed pages carry no manifest: they are not installed as an app.
+
 ## 1.6.3 (9 October 2026)
 
 ### Added

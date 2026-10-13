@@ -81,6 +81,7 @@ def main():
         icon = ('\n<script>(function(u){document.querySelectorAll("img[data-bdlt-icon]").forEach(function(i){i.src=u});'
                 'var l=document.querySelector(\'link[rel="icon"]\');if(l)l.href=u})("%s")</script>' % uri)
     page = re.sub(r'<link rel="(?:apple-touch-icon|icon)"(?: type="image/png")? href="icon\.png">\n?', '', page)
+    page = re.sub(r'<link rel="manifest" href="[^"]*">\n?', '', page)   # a packed page is not installed as an app
 
     # the PDF, inside the page
     b64 = base64.b64encode(pdf).decode()
