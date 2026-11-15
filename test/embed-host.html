@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- A host page for trying the embedding interface (docs/embedding.md) by hand.
+     Open it from a server that also serves public/, e.g. from the repository root:
+       python3 -m http.server 8000   then   http://127.0.0.1:8000/test/embed-host.html
+     ?app=<address> frames another copy of the app (default ../public/index.html?hide=ink,laser,save,settings). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Embedding test host · BDLT PDF Presenter</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; display: grid; grid-template-rows: auto 1fr 9em; height: 100vh; }
+  header { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; padding: .5em; background: #eef; }
+  iframe { border: 0; width: 100%; height: 100%; background: #333; }
+  #log { margin: 0; padding: .5em; overflow: auto; background: #111; color: #ddd; font: 12px ui-monospace, monospace; }
+  #counter { min-width: 6em; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <button id="hello">hello</button>
+  <button data-cmd="first">first</button>
+  <button data-cmd="prev">prev</button>
+  <button data-cmd="next">next</button>
+  <button data-cmd="last">last</button>
+  <input id="page" type="number" min="1" value="3" style="width:4em"><button id="goto">goto</button>
+  <button data-cmd="state">state</button>
+  <label>open <input id="file" type="file" accept="application/pdf"></label>
+  <label><input id="keep" type="checkbox"> keepPage</label>
+  <button id="resend">send again (rebuilt deck)</button>
+  <button data-cmd="bogus">unknown command</button>
+  <span id="counter">– / –</span>
+</header>
+<iframe id="app"></iframe>
+<pre id="log"></pre>
+<script>
+const frame = document.getElementById('app'), log = document.getElementById('log');
+frame.src = new URLSearchParams(location.search).get('app') || '../public/index.html?hide=ink,laser,save,settings';
+const app = () => frame.contentWindow;
+let lastBytes = null, lastName = null;
+const say = (dir, m) => { log.textContent = `${new Date().toLocaleTimeString()} ${dir} ${JSON.stringify(m)}\n` + log.textContent; };
+const send = (m, transfer) => { say('→', m.bytes ? { ...m, bytes: `<${m.bytes.byteLength} bytes>` } : m); app().postMessage(m, '*', transfer || []); };
+const cmd = (c, extra) => send({ bdltEmbed: 1, cmd: c, ...extra });
+
+// A new copy of the app has no host: say hello after every load of the frame.
+frame.addEventListener('load', () => cmd('hello'));
+document.getElementById('hello').onclick = () => cmd('hello');
+document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => cmd(b.dataset.cmd));
+document.getElementById('goto').onclick = () => cmd('goto', { page: Number(document.getElementById('page').value) });
+
+function openBytes(keepPage) {
+  if (!lastBytes) return say('!', 'choose a PDF first');
+  const bytes = lastBytes.slice(0);   // keep our copy; the message transfers this one
+  send({ bdltEmbed: 1, cmd: 'open', bytes, name: lastName, keepPage }, [bytes]);
+}
+document.getElementById('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  lastBytes = await f.arrayBuffer(); lastName = f.name;
+  openBytes(document.getElementById('keep').checked);
+};
+document.getElementById('resend').onclick = () => openBytes(true);
+
+addEventListener('message', e => {
+  if (e.source !== app() || !e.data || e.data.bdltEmbed !== 1) return;
+  say('←', e.data);
+  const { ev, page, pages } = e.data;
+  document.getElementById('counter').textContent = pages ? `${page} / ${pages}` : '– / –';
+  if (ev === 'reload') openBytes(true);   // the lecturer pressed Reload: send the deck again, keeping slide and ink
+});
+</script>
+</body>
+</html>

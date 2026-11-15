@@ -564,7 +564,7 @@ function blit(canvas, ps) {
 async function showPage(n) {
   if (!pdfDoc) return;
   n = clamp(n, 1, numPages);
-  const my = ++renderToken; pageNum = n; updateCounter(); markThumbs(); post({ t: 'page', n }); updateLect(true);
+  const my = ++renderToken; pageNum = n; updateCounter(); markThumbs(); post({ t: 'page', n }); updateLect(true); embedEmit('page');
   const vp = await getVp(n); if (my !== renderToken) return;
   const ps = psFor(vp, 1);
   let c = cache.get(n);
@@ -1121,11 +1121,12 @@ async function loadBytes(bytes, name, opts = {}) {
     mediaReset();
     if (opts.ink) { ink = new Map(opts.ink); savedSig = keepSig; }
     buildStrip(); await showPage(opts.page || 1);
-    sendDoc();
+    sendDoc(); embedEmit('loaded');
     return true;
   } catch (err) { if (!opts.quiet) { console.error(err); toast('This file could not be opened as a PDF.'); } return false; }
 }
-// Where the open deck came from: 'sample', 'url' (?pdf=...) or 'file' (opened or dropped).
+// Where the open deck came from: 'sample', 'url' (?pdf=...), 'file' (opened or dropped) or 'embed'
+// (sent by the page around the app, docs/embedding.md; Reload asks that page for it again).
 // lastHandle exists in browsers with the File System Access API (Chrome, Edge); with it the file
 // can be read again after it changed on disk, which a plain file input does not allow there.
 let deckSrc = 'sample', lastFile = null, lastHandle = null, lastStamp = '';
@@ -1381,6 +1382,8 @@ async function reloadDeck() {
       const bytes = new Uint8Array(await f.arrayBuffer());
       if (await loadBytes(bytes, f.name, keep)) { lastFile = f; lastStamp = stampOf(f); toast('Reloaded ' + clock(), 1500); }
       else toast('The PDF is not complete yet. Try again in a moment.', 3500);
+    } else if (deckSrc === 'embed') {
+      embedEmit('reload');   // the host answers with open, keepPage: true
     } else {
       await loadBytes(await sampleDeck(), HOME_NAME, keep); toast('Reloaded ' + clock(), 1500);
     }
@@ -1757,6 +1760,46 @@ window.addEventListener('message', e => {
   m.fromWidget(msg);
 });
 const WIDGET_KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp', 'Home', 'End', 'Escape'];
+
+// ---------- embedding interface: a page that shows the app in a frame drives it (docs/embedding.md) ----------
+// The host sends { bdltEmbed: 1, cmd: 'hello' } first; from then on the app reports to it
+// ({ bdltEmbed: 1, ev: 'ready' | 'loaded' | 'page' | 'state', ... }), and only to the origin that said hello.
+// Commands: hello, state, goto {page}, next, prev, first, last, open {bytes, name, page?, keepPage?}.
+var embedHost = null;   // { win, origin } of the page that said hello
+function embedEmit(ev, extra) {
+  if (!embedHost) return;
+  const m = Object.assign({ bdltEmbed: 1, ev, release: APP_RELEASE, edition: LITE ? 'viewer' : 'presenter',
+    page: pdfDoc ? pageNum : 0, pages: pdfDoc ? numPages : 0, name: pdfDoc ? fileName : null }, extra || {});
+  try { embedHost.win.postMessage(m, embedHost.origin); } catch (e) {}
+}
+if (window.parent !== window) window.addEventListener('message', async e => {
+  const m = e.data; if (!m || m.bdltEmbed !== 1 || typeof m.cmd !== 'string' || e.source !== window.parent) return;
+  if (m.cmd === 'hello') { embedHost = { win: e.source, origin: e.origin && e.origin !== 'null' ? e.origin : '*' }; embedEmit('ready'); return; }
+  if (!embedHost) return;
+  switch (m.cmd) {
+    case 'state': embedEmit('state'); break;
+    case 'goto': { const n = Math.round(Number(m.page)); if (pdfDoc && n >= 1) showPage(Math.min(n, numPages)); else embedEmit('state'); break; }
+    case 'next': if (pdfDoc && pageNum < numPages) showPage(pageNum + 1); else embedEmit('state'); break;
+    case 'prev': if (pdfDoc && pageNum > 1) showPage(pageNum - 1); else embedEmit('state'); break;
+    case 'first': if (pdfDoc) showPage(1); break;
+    case 'last': if (pdfDoc) showPage(numPages); break;
+    case 'open': {
+      const b = m.bytes instanceof ArrayBuffer ? new Uint8Array(m.bytes) : m.bytes instanceof Uint8Array ? m.bytes : null;
+      if (!b) { embedEmit('error', { error: 'open needs bytes (ArrayBuffer or Uint8Array)' }); break; }
+      const keep = !!m.keepPage && !!pdfDoc, want = Math.round(Number(m.page));
+      const opts = { quiet: !!m.quiet, page: want >= 1 ? want : keep ? pageNum : 1, ink: keep ? [...ink.entries()] : null };
+      // 'embed' at once, so the ?pdf=&watch=1 watcher stops while the bytes are read; a failed open gives
+      // the earlier PDF its source (and its Reload) back. A load overtaken by a later one is not an error.
+      const prevSrc = deckSrc, tok = loadTok + 1;
+      deckSrc = 'embed';
+      if (!await loadBytes(b, String(m.name || 'slides.pdf'), opts) && loadTok === tok) {
+        deckSrc = prevSrc; embedEmit('error', { error: 'not a PDF' });
+      }
+      break;
+    }
+    default: embedEmit('error', { error: 'unknown command ' + m.cmd });
+  }
+});
 // Pencil over a widget: the widget forwards pen events, and they become ink as usual
 function penFromWidget(f, msg) {
   dbg('widget→ink ' + msg.type.slice(7));

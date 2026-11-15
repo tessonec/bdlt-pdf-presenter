@@ -204,6 +204,13 @@ with `toolbar` removes it. The address can switch off more than the page does; i
 back what the page has switched off. A name that does not exist is reported in the browser's
 console and otherwise ignored.
 
+## Showing the app inside another page
+
+A page that shows the presenter in a frame (BDLT TeX Studio's deck panel, a learning platform)
+drives it with messages: it sends `goto`, `next`, `prev` or a PDF (`open`), and the app reports
+every change of slide. The messages are described in [`docs/embedding.md`](docs/embedding.md);
+`test/embed-host.html` is a page for trying them by hand. Not in a release yet.
+
 ## Media in slides (video, animations, interactive widgets)
 
 PDFs can carry live media that the presenter plays on top of the slide: MP4 video, audio,

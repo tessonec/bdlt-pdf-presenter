@@ -9,6 +9,12 @@
   `manifest-viewer.webmanifest`; the deployments point viewer.html to the second.
 - A PDF asked for later now always wins over one still being read (the guide deck no longer
   replaces a file opened at the start).
+- Embedding interface: a page that shows the app in a frame (BDLT TeX Studio's deck panel, a
+  learning platform) drives it with messages instead of patching it: after `hello`, the commands
+  `goto`, `next`, `prev`, `first`, `last`, `open` (PDF bytes, optionally keeping slide and ink)
+  and `state`; the app reports `page`, `loaded`, `reload` and `error`, to the host only.
+  Described in `docs/embedding.md`; `test/embed-host.html` tries it by hand. Not yet tried in a
+  browser (the scripts parse; no browser could load the app in the session that wrote it).
 
 ### Changed
 - Packed pages carry no manifest: they are not installed as an app.
