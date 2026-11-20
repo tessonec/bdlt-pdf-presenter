@@ -19,15 +19,16 @@ const MEDIA_PDF = path.join(ROOT, 'test', 'media', 'media-test-v1.pdf');
 
 // --- what the deployment and the packer make, into the scratch folder
 const index = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
-fs.writeFileSync(path.join(TMP, 'viewer.html'), index.replace(/BDLT PDF Presenter/g, 'BDLT PDF Viewer')
-  .replace('content="BDLT Presenter"', 'content="BDLT Viewer"').replace('href="manifest.webmanifest"', 'href="manifest-viewer.webmanifest"'));
+fs.writeFileSync(path.join(TMP, 'viewer.html'), index.replace('href="manifest.webmanifest"', 'href="manifest-viewer.webmanifest"'));   // as the deployment makes it
+fs.writeFileSync(path.join(TMP, 'test-blank.html'), '');
 const pack = (args, out) => execFileSync('python3', [path.join(ROOT, 'tools', 'bdlt-pdf-pack.py'), ...args, '-o', path.join(TMP, out)], { stdio: 'pipe' });
-pack([path.join(PUB, 'sample-viewer.pdf'), '--artifact', '--title', 'Packed'], 'art-body.html');
+pack([path.join(PUB, 'sample.pdf'), '--artifact', '--title', 'Packed'], 'art-body.html');
 // a chat shows a page written with --artifact inside a skeleton of its own: imitate that
 fs.writeFileSync(path.join(TMP, 'art.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' +
   fs.readFileSync(path.join(TMP, 'art-body.html'), 'utf8') + '</body></html>');
 pack([MEDIA_PDF, '--title', 'Media'], 'packed-media.html');
 pack([path.join(PUB, 'sample.pdf'), '--show', 'nav,counter'], 'packed-min.html');
+pack([path.join(PUB, 'sample.pdf'), '--presenter'], 'packed-pres.html');
 let packerRefuses = '';
 try { pack([path.join(PUB, 'sample.pdf'), '--hide', 'nosuchcontrol'], 'x.html'); } catch (e) { packerRefuses = String(e.stderr); }
 
@@ -62,26 +63,49 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
   const counter = p => p.textContent('#counter');
   const shownHidden = p => p.evaluate(() => [...document.querySelectorAll('[hidden]')].filter(e => getComputedStyle(e).display !== 'none' && !e.classList.contains('media')).map(e => e.id || e.className));
 
-  // 1. presenter edition: loads, one view only
+  // 1. one app, BDLT PDF Viewer: viewer by default, presenter mode by the address or the setting
+  const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; }, sel);
+  const presTools = async p => [await vis(p, '[data-tool="laser"]'), await vis(p, '#bReload')];
   {
     const p = await newPage('index.html');
-    ok(/^1 \/ \d+$/.test(await counter(p)), 'presenter: guide deck opens on slide 1', await counter(p));
-    ok(!(await shownHidden(p)).length, 'presenter: no hidden panel shows', await shownHidden(p));
-    const gone = await p.evaluate(() => ['#bPresent', '#projPanel', '#audHint', '#audBtn', '#presSet', '#projSt', '#bProj', '#optPresenter'].filter(s => document.querySelector(s)));
-    ok(!gone.length, 'presenter: no projector or separate-views elements left', gone);
-    await p.goto(BASE + 'index.html#audience'); await p.waitForTimeout(2500);
-    ok(/^1 \/ \d+$/.test(await counter(p)) && await p.isVisible('#bar'), 'presenter: the old #audience address opens the normal app', await counter(p));
+    ok(/^1 \/ \d+$/.test(await counter(p)), 'app: the guide deck opens on slide 1', await counter(p));
+    ok(await p.title() === 'BDLT PDF Viewer' && await p.textContent('#aboutTitle') === 'BDLT PDF Viewer', 'app: its name is BDLT PDF Viewer', await p.title());
+    ok((await presTools(p)).join() === 'false,false', 'app: opens as a viewer (no laser, no Reload)', await presTools(p));
+    ok(!(await shownHidden(p)).length, 'app: no hidden panel shows', await shownHidden(p));
+    const gone = await p.evaluate(() => ['#bPresent', '#projPanel', '#audHint', '#audBtn', '#projSt', '#bProj'].filter(s => document.querySelector(s)));
+    ok(!gone.length, 'app: no projector or separate-views elements', gone);
     await p.click('#bSettings'); await p.waitForTimeout(200);
     const sets = await p.evaluate(() => [...document.querySelectorAll('#setPanel h3')].filter(h => h.offsetParent).map(h => h.textContent));
-    ok(!sets.some(t => /presenter mode|two screens/i.test(t)), 'presenter: Settings has no presenter mode', sets);
-    await p.click('#bSetDone');
-    ok(!p.errs.length, 'presenter: no errors', p.errs);
+    ok(sets[0] === 'Presenter mode' && !sets.some(t => /two screens/i.test(t)), 'settings: a Presenter mode switch, first; no two screens', sets);
+    await p.click('#presSet .switch'); await p.waitForTimeout(200); await p.click('#bSetDone');
+    ok((await presTools(p)).join() === 'true,true', 'settings: presenter mode adds laser and Reload at once', await presTools(p));
+    await p.reload(); await p.waitForTimeout(2500);
+    ok((await presTools(p)).join() === 'true,true' && await p.textContent('#splashMode').catch(() => 'Presenter mode') === 'Presenter mode', 'settings: presenter mode is remembered on this device', await presTools(p));
+    await p.goto(BASE + 'index.html?mode=viewer'); await p.waitForTimeout(2500);
+    ok((await presTools(p)).join() === 'false,false', '?mode=viewer: a viewer for this visit, whatever the setting');
+    await p.goto(BASE + 'index.html'); await p.waitForTimeout(2500);
+    await p.click('#bSettings'); await p.waitForTimeout(200); await p.click('#presSet .switch'); await p.click('#bSetDone');
+    await p.reload(); await p.waitForTimeout(2500);
+    ok((await presTools(p)).join() === 'false,false', 'settings: presenter mode off is remembered too');
+    await p.goto(BASE + 'index.html#audience'); await p.waitForTimeout(2500);
+    ok(/^1 \/ \d+$/.test(await counter(p)) && await p.isVisible('#bar'), 'old #audience address: opens the normal app', await counter(p));
+    ok(!p.errs.length, 'app: no errors', p.errs);
     await p.close();
+  }
+  // 1b. the settings of 1.x are carried over once: the presenter's settings start in presenter mode
+  for (const [key, want] of [['bdlt-pdf-presenter-settings', 'true,true'], ['bdlt-pdf-viewer-settings', 'false,false']]) {
+    const ctx = await browser.newContext(); const p = await ctx.newPage();
+    await p.goto(BASE + 'test-blank.html'); await p.evaluate(k => { localStorage.clear(); localStorage.setItem(k, JSON.stringify({ pen: ['#BF0D3E'], laser: 'green' })); }, key);
+    await p.goto(BASE + 'index.html'); await p.waitForTimeout(2500);
+    await p.evaluate(() => document.querySelector('#bSettings').click()); await p.waitForTimeout(100); await p.evaluate(() => document.querySelector('#bSetDone').click());
+    const st = await p.evaluate(() => JSON.parse(localStorage.getItem('bdlt-pdf-settings') || 'null'));
+    ok((await presTools(p)).join() === want && st && st.pen[0] === '#BF0D3E', 'settings of 1.x: ' + key + ' carried over' + (want === 'true,true' ? ', in presenter mode' : ''), [await presTools(p), st && st.pen]);
+    await ctx.close();
   }
 
   // 2. keys, overview, ink, open and close
   {
-    const p = await newPage('index.html');
+    const p = await newPage('index.html?mode=presenter');
     await p.keyboard.press('ArrowRight'); await p.waitForTimeout(400);
     ok((await counter(p)).startsWith('2 /'), 'keys: → turns to slide 2', await counter(p));
     await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(400);
@@ -116,13 +140,14 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     await p.close();
   }
 
-  // 3. viewer edition
+  // 3. viewer.html: the same app, kept for old links
   {
     const p = await newPage('viewer.html');
-    ok(/^1 \/ \d+$/.test(await counter(p)), 'viewer: opens', await counter(p));
+    ok(/^1 \/ \d+$/.test(await counter(p)) && await p.title() === 'BDLT PDF Viewer', 'viewer.html: opens the same app', await counter(p));
     const hidden = await p.evaluate(() => ['[data-tool="laser"]', '#bReload', '#lect'].map(s => { const e = document.querySelector(s); return !e || getComputedStyle(e).display === 'none'; }));
-    ok(hidden.every(Boolean), 'viewer: no laser, no reload, no status row', hidden);
-    ok(!p.errs.length, 'viewer: no errors', p.errs);
+    ok(hidden.every(Boolean), 'viewer.html: no laser, no Reload, no status row', hidden);
+    ok(await p.evaluate(() => document.querySelector('link[rel="manifest"]').getAttribute('href')) === 'manifest-viewer.webmanifest', 'viewer.html: keeps its install identity');
+    ok(!p.errs.length, 'viewer.html: no errors', p.errs);
     await p.close();
   }
 
@@ -143,6 +168,9 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     ok(['video', 'img', 'iframe'].every(k => kinds.has(k)), 'packed media deck: video, image or frames, and widget boxes appear on their slides', [...kinds]);
     ok(!q.errs.length, 'packed media deck: no errors', q.errs);
     await q.close();
+    const pp = await newPage('packed-pres.html');
+    ok((await presTools(pp)).join() === 'true,true', 'packed --presenter: opens in presenter mode', await presTools(pp));
+    await pp.close();
     const r = await newPage('packed-min.html');
     const vis = await r.evaluate(() => [...document.querySelectorAll('#bar button')].filter(b => getComputedStyle(b).display !== 'none' && b.offsetParent).map(b => b.id || b.dataset.tool));
     ok(vis.join() === 'bFirst,bPrev,bNext,bLast' || vis.every(v => /First|Prev|Next|Last/.test(v)), 'packed --show nav,counter: only the page buttons', vis);
@@ -170,6 +198,7 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     await send({ cmd: 'hello' }); await p.waitForTimeout(400);
     let ev = await p.evaluate(() => evs.map(e => e.ev));
     ok(ev.includes('ready'), 'embed: hello is answered with ready', ev);
+    ok((await p.evaluate(() => evs[0].edition)) === 'viewer', 'embed: reports the mode as edition (viewer by default)');
     await send({ cmd: 'next' }); await p.waitForTimeout(600);
     let last = await p.evaluate(() => evs[evs.length - 1]);
     ok(last.ev === 'page' && last.page === 2, 'embed: next turns the page and reports it', last);

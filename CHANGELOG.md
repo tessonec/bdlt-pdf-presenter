@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.0.0 (20 November 2026)
+
+One app: **BDLT PDF Viewer**, a PDF viewer for slides with live media that has a **presenter
+mode**, as Claudio decided. The presenter and the viewer edition were already one code base; now
+they are one program, one name, one guide and one set of settings, and what the toolbar shows is a
+matter of mode and configuration.
+
+### Changed
+- The name is BDLT PDF Viewer everywhere (title, splash, About, installed app, Open With), with the
+  same icon. The repository keeps its name for now (renaming is planned with the coordinator).
+- The app opens as a viewer. **Presenter mode** (Settings › Presenter mode, remembered on the
+  device) adds the laser pointer, Reload, the status row of the overview and the slide strip and
+  input log settings; the splash says "Presenter mode" when it is on. `?mode=presenter` or
+  `?mode=viewer` choose it for one visit; `?viewer=1` and `?profile=viewer` still work.
+- One settings store (`bdlt-pdf-settings`). The first time 2.0 opens on a device it takes over the
+  settings of 1.x once: the presenter's (and then starts in presenter mode), or else the viewer's.
+- `viewer.html` is the same app, kept for old links; the deployments copy it without renaming.
+  Apps installed from it keep their identity (`manifest-viewer.webmanifest`, now also named BDLT
+  PDF Viewer).
+- Packed pages open as a viewer, or in presenter mode with `--presenter`
+  (`data-edition="presenter"`).
+- Embedding interface: `edition` now reports the mode. Reload, and with it the `reload` event,
+  exists in presenter mode only: a host that answers `reload` frames the app with
+  `?mode=presenter` (`docs/embedding.md`).
+- **One guide deck** (`public/sample.pdf`, 13 slides): the slides everyone needs, then a section
+  "Presenter mode" (new slides S19 and S18) with only what it adds. The title slide shows the app's
+  icon instead of the bare BDLT logo. The live figure "Slides that run" names BDLT PDF Viewer.
+
+### Removed
+- `public/sample-viewer.pdf` and `source/guide-deck/deck-viewer.tex` (the second guide).
+
 ## 1.7.0 (20 November 2026)
 
 One view only: the separate views (projector window and lecturer view) are gone, as Claudio

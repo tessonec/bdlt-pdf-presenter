@@ -1,12 +1,11 @@
 % bdlt-units: cm
-% deck.tex -- the guide deck of BDLT PDF Presenter: the PDF that opens first (public/sample.pdf).
+% deck.tex -- the guide deck of BDLT PDF Viewer: the PDF that opens first (public/sample.pdf).
 %
-%   python3 <bdlt-beamer-media>/tools/bdlt-deck.py build deck.tex          the presenter's guide
-%   python3 <bdlt-beamer-media>/tools/bdlt-deck.py build deck-viewer.tex   the viewer's guide (students)
-%   ./build.sh                                                             both, and copies them to public/
+%   python3 <bdlt-beamer-media>/tools/bdlt-deck.py build deck.tex          the guide
+%   ./build.sh                                                             the same, and copies it to public/
 %
-% One source for both editions: \ifguideviewer is true in deck-viewer.tex, which leaves out what
-% only a lecturer needs. Every picture is a vector drawing (guide-icons.tex, made by
+% One guide since 2.0, for everyone: the slides that every user needs, then a section "Presenter mode"
+% with only what presenter mode adds. Every picture is a vector drawing (guide-icons.tex, made by
 % make-icons.py; cover.pdf; the posters of the two live figures), so the PDF stays small:
 % every visitor of the presenter downloads it. For the same reason both live figures come from
 % one embedded file, media/figures/guide-figures.html (the key x-figure chooses), so that the
@@ -18,13 +17,10 @@
 \usetikzlibrary{svg.path}
 \input{media/poster.tex}   % \guideposter: the posters of the live figures as TikZ drawings
 
-\newif\ifguideviewer
-\ifdefined\guideviewer \guideviewertrue \fi
-
-\title{\ifguideviewer BDLT PDF Viewer\else BDLT PDF Presenter\fi}
-\subtitle{\ifguideviewer How to read, annotate and save\else How to present, annotate and save\fi}
+\title{BDLT PDF Viewer}
+\subtitle{How to read, annotate and present}
 \author{Blockchain \& DLT Research Group, UZH}
-% the release of the presenter this guide describes: build.sh reads it from public/index.html
+% the release of the app this guide describes: build.sh reads it from public/index.html
 \IfFileExists{guide-version.tex}{\input{guide-version.tex}}{\def\guideversion{}}
 \date[Guide]{\ifx\guideversion\empty Guide\else Guide to version \guideversion\fi}
 \titlegraphic{cover}
@@ -76,7 +72,7 @@
 
 % the rows of the tools slide: \toolrow{tile}{active}{Name}{words}{the colours of the tool}
 \newcount\guiderowno
-\ifguideviewer \def\ToolRH{\GH/5}\else \def\ToolRH{\GH/6}\fi
+\def\ToolRH{\GH/5}
 \newcommand\toolrow[5]{%
   \pgfmathsetmacro\ry{\GY+\the\guiderowno*\ToolRH+\ToolRH/2}
   \guidetile[#2]{#1}{\GX}{\ry-0.89}{1.78}
@@ -89,7 +85,7 @@
   \global\advance\guiderowno by 1 }
 % the items of the toolbar slide, in two columns: \baritem{icon}{second icon or empty}{Name}{words}
 \newcount\guideitemno
-\ifguideviewer \def\BarRH{\GH/3}\def\BarTS{1.78}\def\BarPER{3}\else \def\BarRH{\GH/4}\def\BarTS{1.78}\def\BarPER{4}\fi
+\def\BarRH{\GH/3}\def\BarTS{1.78}\def\BarPER{3}
 \newcommand\baritem[4]{%
   \pgfmathsetmacro\cx{\GX+int(\the\guideitemno/\BarPER)*\GW/2}
   \pgfmathsetmacro\ry{\GY+mod(\the\guideitemno,\BarPER)*\BarRH+\BarRH/2}
@@ -122,12 +118,11 @@
   \bdltfullimage{Slides that run}
     {\guideposter{media/alive/alive-poster.tex}{1147}{445}%
      \bdltwidget[id=alive, x-figure=alive, poster=blank-poster.pdf, title={A chain of blocks: a picture on the left, running on the right}]{figures/guide-figures.html}}
-    {Left: what every PDF viewer shows. Right: the same figure, run by \ifguideviewer BDLT PDF Viewer\else BDLT PDF Presenter\fi.
+    {Left: what every PDF viewer shows. Right: the same figure, run by BDLT PDF Viewer.
      If pressing play changes nothing, you are reading this PDF somewhere else.}
 \end{frame}
 
-% ---------------------------------------------------------------- live media (the viewer's guide names the kinds)
-\ifguideviewer
+% ---------------------------------------------------------------- live media: the kinds
 % @slide S16
 \begin{frame}{Slides can be alive}
   \bdlticontiles[height=7.8, icon=0.6, text=22]{
@@ -136,7 +131,6 @@
     \bdlttile{\guideicon{sliders}{4.4}}{Interactive figures}{Move the sliders and drag the points with a finger or the mouse.}
   }
 \end{frame}
-\fi
 
 % ---------------------------------------------------------------- the four tap zones
 % @slide S06
@@ -167,16 +161,13 @@
 
 % ---------------------------------------------------------------- the tools
 % @slide S08
-\begin{frame}{\ifguideviewer Tools: navigate, select, write, erase\else Tools: navigate, select, write, point, erase\fi}
+\begin{frame}{Tools: navigate, select, write, erase}
   \begin{bdltdiagram}
     \guiderowno=0
     \toolrow{hand}{a}{Navigate}{Tap or click to turn pages (Esc returns here).}{}
     \toolrow{select}{}{Select}{Drag to copy words, or an area as a picture.}{}
     \toolrow{pen}{}{Pen}{Pressure-sensitive ink. Tap again for the colours.}{blue,orange,gold,apple,black,white}
     \toolrow{highlighter}{}{Highlighter}{Transparent marks. Tap again for the colours.}{gold,apple,cyan,orange,berry}
-    \ifguideviewer\else
-    \toolrow{laser}{}{Laser pointer}{Points without marking. Tap again for the colour.}{berry,green}
-    \fi
     \toolrow{eraser}{}{Eraser}{Touch a stroke to remove it.}{}
   \end{bdltdiagram}
 \end{frame}
@@ -211,14 +202,27 @@
   \begin{bdltdiagram}
     \guideitemno=0
     \baritem{open}{}{Open}{Ctrl/\guidecmd\,O opens a PDF, Ctrl/\guidecmd\,W closes it.}
-    \ifguideviewer\else
-    \baritem{reload}{}{Reload}{Reads the PDF again; the ink stays (Ctrl/\guidecmd\,R).}
-    \fi
     \baritem{first}{last}{First / last slide}{Also at both ends of the slide overview.}
     \baritem{undo}{}{Undo}{Takes back the last change (Ctrl/\guidecmd\,Z).}
     \baritem{clear}{}{Clear}{Removes all ink on this slide.}
     \baritem{fs}{}{Full screen}{Hides the browser bars where allowed.}
-    \baritem{settings}{}{Settings}{\ifguideviewer Colours, Pencil mode, About.\else Colours, slide strip speed and glide, About.\fi}
+    \baritem{settings}{}{Settings}{Colours, Pencil mode, presenter mode, About.}
+  \end{bdltdiagram}
+\end{frame}
+
+% ---------------------------------------------------------------- presenter mode: only what it adds
+% @slide S19
+% the Section layout, without the numeral: there is one section only
+\begin{frame}\bdltsection[]{Presenter mode}\end{frame}
+
+% @slide S18
+\begin{frame}{Presenter mode adds a few tools for lecturers}
+  \begin{bdltdiagram}
+    \guiderowno=0 \def\ToolRH{\GH/4}
+    \toolrow{settings}{}{Turn it on}{Settings, then Presenter mode. This device remembers it.}{}
+    \toolrow{laser}{}{Laser pointer}{Points without marking (L). Tap again for the colour.}{berry,green}
+    \toolrow{reload}{}{Reload}{Reads the PDF again after you rebuild it; slide and ink stay (Ctrl/\guidecmd\,R).}{}
+    \toolrow{grid}{}{Time in the overview}{Elapsed time (tap it to restart), the clock and the slide number.}{}
   \end{bdltdiagram}
 \end{frame}
 

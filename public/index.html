@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BDLT Presenter">
-<meta name="application-name" content="BDLT PDF Presenter">
+<meta name="apple-mobile-web-app-title" content="BDLT Viewer">
+<meta name="application-name" content="BDLT PDF Viewer">
 <meta name="theme-color" content="#08090b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -16,7 +16,7 @@
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>BDLT PDF Presenter</title>
+<title>BDLT PDF Viewer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -98,9 +98,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .tb:focus-visible,.sw:focus-visible,.btn:focus-visible,.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .tb.dim{opacity:.4}
-/* viewer edition: no laser, reload button, status row (elapsed time, clock, slide number) or fine-tuning settings */
-.lite #bReload,.lite [data-tool="laser"],.lite #lect,
-.lite #stripSet,.lite #laserSet,.lite #dbgSet{display:none!important}
+/* without presenter mode: no laser, reload button, status row (elapsed time, clock, slide number) or fine-tuning settings */
+.viewing #bReload,.viewing [data-tool="laser"],.viewing #lect,
+.viewing #stripSet,.viewing #laserSet,.viewing #dbgSet{display:none!important}
+#splashMode{margin:2px 0 0;font-weight:600;color:var(--accent)}#splashMode:empty{display:none}
 /* controls switched off by the page or by the address (CONTROLS in the script) */
 .no-open #bOpen,.no-reload #bReload,.no-nav #bFirst,.no-nav #bPrev,.no-nav #bNext,.no-nav #bLast,.no-counter #counter,
 .no-overview #bGrid,.no-overview .hint,.no-ink [data-tool="pen"],.no-ink [data-tool="highlighter"],.no-ink [data-tool="eraser"],
@@ -236,13 +237,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<div id="splash" role="status"><div><img src="icon.png" alt=""><h1>BDLT PDF Presenter</h1><p id="splashVer"></p></div></div>
+<div id="splash" role="status"><div><img src="icon.png" alt=""><h1>BDLT PDF Viewer</h1><p id="splashMode"></p><p id="splashVer"></p></div></div>
 
 <div id="stage" aria-label="Slide">
   <div id="page"><canvas id="pdfc"></canvas><div id="media"></div><canvas id="inkc"></canvas><canvas id="livec"></canvas><div id="textc" class="textLayer" hidden></div><div id="marq" hidden></div></div>
 </div>
 
-<header id="bar" class="bar" role="toolbar" aria-label="BDLT PDF Presenter controls">
+<header id="bar" class="bar" role="toolbar" aria-label="BDLT PDF Viewer controls">
   <div class="grp">
     <button class="tb" id="bOpen" title="Open a PDF (⌘O)"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open</span></button>
     <button class="tb" id="bReload" aria-label="Reload the PDF" title="Reload the PDF (⌘R)"><svg viewBox="0 0 24 24"><path d="M19.933 13.041a8 8 0 1 1 -9.925 -8.788c3.899 -1 7.935 1.007 9.425 4.747"/><path d="M20 4v5h-5"/></svg></button>
@@ -280,9 +281,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 <div id="aboutPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
   <div class="about">
     <img src="icon.png" alt="">
-    <h2 id="aboutTitle">BDLT PDF Presenter</h2>
+    <h2 id="aboutTitle">BDLT PDF Viewer</h2>
     <p class="ver" id="aboutVer" style="margin:0"></p>
-    <p id="aboutWhat">Shows a PDF as a full-screen slide show, with pen, highlighter, laser and live media.</p>
+    <p id="aboutWhat">Shows the slides of a PDF with their live media, lets you write on them and save, and has a presenter mode for lecturers.</p>
     <p class="who"><b>Blockchain &amp; DLT Research Group</b><br>University of Zurich<br>Prof. Claudio J. Tessone</p>
     <p class="who">Designed and built with Claude, by Anthropic.</p>
     <p class="fine">Uses PDF.js (Mozilla, Apache 2.0), pdf-lib (MIT), icons from Tabler Icons (MIT) and the IBM Plex typefaces (OFL). Your PDFs stay on this device: nothing is uploaded.</p>
@@ -313,6 +314,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 
 <div id="setPanel" class="panel wide" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
   <h2 id="setTitle">Settings</h2>
+  <section class="set" id="presSet">
+    <div class="set-h"><h3>Presenter mode</h3><label class="switch"><input type="checkbox" id="optPresenter" aria-describedby="presNote"><span></span></label></div>
+    <p id="presNote">For lecturers: adds the laser pointer, Reload, the elapsed time and clock in the slide overview, and the settings for the slide strip. Remembered on this device.</p>
+  </section>
   <section class="set" id="pencilSet">
     <div class="set-h"><h3>Pencil mode</h3><label class="switch"><input type="checkbox" id="optPencil" aria-describedby="pencilNote"><span></span></label></div>
     <p id="pencilNote">On: only the Apple Pencil draws, and fingers navigate. It switches on by itself the first time a Pencil touches the screen. Off: the mouse or a finger draws with the selected tool; choose Navigate to turn pages.</p>
@@ -359,25 +364,27 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 <script>
 (() => {
 const $ = s => document.querySelector(s);
-// Viewer edition (for students): the same app without the lecturer's tools (laser, reload, status row).
-// It is served as viewer.html, a copy of this file made at deployment; index.html?viewer=1 shows
-// the same thing and is meant for trying it out locally. It keeps opening, navigating, zooming,
-// pen, highlighter, eraser and saving; it leaves out what only a lecturer needs.
+// One app since 2.0: BDLT PDF Viewer, with a presenter mode that adds the lecturer's tools (laser
+// pointer, Reload, the status row of the overview, the fine-tuning settings). Presenter mode is a
+// setting remembered per device; the address (?mode=presenter or ?mode=viewer) or a packed page
+// (data-edition) can choose it for one visit. viewer.html is the same file, kept for old links.
 // A deck inside the page: tools/bdlt-pdf-pack.py packs this file and one PDF into a single page
 // (a hand-out, or a page shown in a chat). Such a page opens on its own PDF in place of the guide
-// deck and needs no other file. data-name is the file name, data-edition="viewer" selects the viewer.
+// deck and needs no other file. data-name is the file name; data-edition="presenter" opens it in
+// presenter mode.
 const EMBED = document.getElementById('bdltDeck');
 const HOME_NAME = EMBED ? (EMBED.dataset.name || 'slides.pdf') : 'sample.pdf';
-const LITE = /(^|\/)viewer\.html$/i.test(location.pathname) || new URLSearchParams(location.search).has('viewer') || !!(EMBED && EMBED.dataset.edition === 'viewer');
-const APP_NAME = LITE ? 'BDLT PDF Viewer' : 'BDLT PDF Presenter';
-if (LITE) {
-  document.documentElement.classList.add('lite'); if (!EMBED) document.title = APP_NAME;
-  document.querySelector('#splash h1').textContent = APP_NAME;
-  document.querySelector('#bar').setAttribute('aria-label', APP_NAME + ' controls');
-  const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = 'BDLT Viewer';
-  const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = 'manifest-viewer.webmanifest';
-  const a = document.querySelector('meta[name="application-name"]'); if (a) a.content = APP_NAME;
-}
+const APP_NAME = 'BDLT PDF Viewer';
+const VIEWER_PAGE = /(^|\/)viewer\.html$/i.test(location.pathname);
+// the mode asked for by this visit, if any: 'presenter', 'viewer' or null (then the setting decides)
+const MODE_ASKED = (() => {
+  const q = new URLSearchParams(location.search), m = (q.get('mode') || q.get('profile') || '').toLowerCase();
+  if (m === 'presenter' || m === 'viewer') return m;
+  if (q.has('viewer')) return 'viewer';
+  if (EMBED) return EMBED.dataset.edition === 'presenter' ? 'presenter' : 'viewer';
+  return null;
+})();
+{ const mf = document.querySelector('link[rel="manifest"]'); if (mf && VIEWER_PAGE) mf.href = 'manifest-viewer.webmanifest'; }   // installs made from viewer.html keep their identity
 // ---------- which controls are shown ----------
 // Every control is shown unless the page or the address switches it off:
 //   in the page      a script element of type application/json with the id bdltConfig, anywhere before
@@ -401,17 +408,19 @@ const OFF = (() => {
   if (el) { try { cfg = JSON.parse(el.textContent) || {}; } catch (e) { console.warn('BDLT: the bdltConfig block is not valid JSON and was ignored.'); } }
   take(cfg.show, cfg.hide);
   const q = new URLSearchParams(location.search); take(q.get('show'), q.get('hide'));
-  if (LITE) off.add('laser');   // the viewer edition has no laser pointer
   off.forEach(n => document.documentElement.classList.add('no-' + n));
-  // a group of the toolbar with nothing left in it goes too, and the first group left has no separator
-  let first = true;
-  document.querySelectorAll('#bar .grp').forEach(g => {
-    const any = [...g.children].some(c => getComputedStyle(c).display !== 'none');
-    g.classList.toggle('empty', !any); g.classList.toggle('first', any && first); if (any) first = false;
-  });
   return off;
 })();
 const shown = name => !OFF.has(name);
+// a group of the toolbar with nothing left in it goes too, and the first group left has no separator
+function markGroups() {
+  let first = true;
+  document.querySelectorAll('#bar .grp').forEach(g => {
+    g.classList.remove('empty');
+    const any = [...g.children].some(c => getComputedStyle(c).display !== 'none');
+    g.classList.toggle('empty', !any); g.classList.toggle('first', any && first); if (any) first = false;
+  });
+}
 const stage = $('#stage'), pageEl = $('#page'), pdfc = $('#pdfc'), inkc = $('#inkc'), livec = $('#livec'), textc = $('#textc'), marq = $('#marq');
 const bar = $('#bar'), sheet = $('#sheet'), strip = $('#strip'), counter = $('#counter'), fileIn = $('#file');
 const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -431,8 +440,8 @@ const COLOR_NAMES = Object.fromEntries(UZH);
 const PEN_ALLOWED = UZH.map(c => c[0]), HL_ALLOWED = PEN_ALLOWED.slice(0, 6), MAX_PEN = 10;
 const LASERS = { berry: { hex: '#BF0D3E', name: 'UZH berry' }, green: { hex: '#4E6B12', name: 'Dark green' } };
 const DEFAULTS = { pen: ['#0028A5', '#FC4C02', '#FFC845', '#A4D233', '#000000', '#FFFFFF'],
-  hl: ['#FFC845', '#A4D233', '#4AC9E3', '#FC4C02', '#BF0D3E'], laser: 'berry', pencil: false, stripSpeed: 1.5, stripGlide: 0.6 };
-const STORE = LITE ? 'bdlt-pdf-viewer-settings' : 'bdlt-pdf-presenter-settings';   // the two editions keep their settings apart
+  hl: ['#FFC845', '#A4D233', '#4AC9E3', '#FC4C02', '#BF0D3E'], laser: 'berry', presenter: false, pencil: false, stripSpeed: 1.5, stripGlide: 0.6 };
+const STORE = 'bdlt-pdf-settings';   // one store since 2.0; the stores of the two 1.x editions are read once (below)
 const rgbOf = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 // Snap any colour to the closest allowed UZH colour
 function nearest(hex, allowed) {
@@ -449,11 +458,29 @@ function cleanSettings(o) {
   let hl = uniq((Array.isArray(o.hl) ? o.hl : DEFAULTS.hl).map(c => nearest(c, HL_ALLOWED)));
   if (!pen.length) pen = DEFAULTS.pen.slice(); if (!hl.length) hl = DEFAULTS.hl.slice();
   const num = (v, a, b, d) => (typeof v === 'number' && isFinite(v)) ? clamp(v, a, b) : d;
-  return { pen, hl, laser: LASERS[o.laser] ? o.laser : DEFAULTS.laser, pencil: !!o.pencil,
+  return { pen, hl, laser: LASERS[o.laser] ? o.laser : DEFAULTS.laser, presenter: !!o.presenter, pencil: !!o.pencil,
     stripSpeed: num(o.stripSpeed, 0.5, 3, DEFAULTS.stripSpeed), stripGlide: num(o.stripGlide, 0, 1, DEFAULTS.stripGlide) };
 }
-let settings = cleanSettings((() => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } })());
+let settings = cleanSettings((() => {
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const now = read(STORE); if (now) return now;
+  // first visit of 2.0 on this device: whoever used the presenter (1.x) keeps its settings and starts in
+  // presenter mode; whoever used only the viewer keeps those; nothing is removed
+  const pres = !VIEWER_PAGE && read('bdlt-pdf-presenter-settings'), view = read('bdlt-pdf-viewer-settings');
+  if (pres) return Object.assign(pres, { presenter: true });
+  if (view) return Object.assign(view, { presenter: false });
+  return null;
+})());
 function saveSettings() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) {} }
+try { if (!localStorage.getItem(STORE)) saveSettings(); } catch (e) {}   // the settings carried over from 1.x are written once
+// presenter mode: the address or a packed page decide for this visit, otherwise the setting
+let PRES = MODE_ASKED ? MODE_ASKED === 'presenter' : settings.presenter;
+function applyMode() {
+  document.documentElement.classList.toggle('viewing', !PRES);
+  const sm = document.getElementById('splashMode'); if (sm) sm.textContent = PRES ? 'Presenter mode' : '';
+  markGroups();
+}
+applyMode();
 const paletteFor = t => t === 'pen' ? settings.pen : t === 'highlighter' ? settings.hl : null;
 const colors = { pen: settings.pen[0], highlighter: settings.hl[0] };
 const WIDTH = { pen: 2.6, highlighter: 16 };
@@ -905,7 +932,7 @@ function syncTab() { document.documentElement.classList.toggle('tabon', bar.clas
 $('#barTab').onclick = () => toggleBar(true);
 function updateCounter() { counter.textContent = numPages ? `${pageNum} / ${numPages}` : '– / –'; }
 function setTool(t) {
-  if ((['pen', 'highlighter', 'eraser'].includes(t) && !shown('ink')) || (t === 'laser' && !shown('laser')) || (t === 'select' && !shown('select'))) t = 'hand';
+  if ((['pen', 'highlighter', 'eraser'].includes(t) && !shown('ink')) || (t === 'laser' && (!shown('laser') || !PRES)) || (t === 'select' && !shown('select'))) t = 'hand';
   tool = t;
   stage.style.cursor = t === 'hand' ? '' : 'crosshair';
   if (t !== 'laser') { laser = laser.filter(p => p.id !== 'hover'); }
@@ -1184,7 +1211,7 @@ window.addEventListener('keydown', e => {
     else if ((key === 'o' || c === 'KeyO') && !e.shiftKey && shown('open')) { e.preventDefault(); openPicker(); }
     else if ((key === 's' || c === 'KeyS') && !e.shiftKey && shown('save')) { e.preventDefault(); savePdf(); }
     else if ((key === 'w' || c === 'KeyW') && !e.shiftKey) { e.preventDefault(); closeDeck(); }
-    else if ((key === 'r' || c === 'KeyR') && !e.shiftKey && shown('reload')) { e.preventDefault(); reloadDeck(); }   // Shift+Cmd+R still reloads the whole app
+    else if ((key === 'r' || c === 'KeyR') && !e.shiftKey && shown('reload') && PRES) { e.preventDefault(); reloadDeck(); }   // Shift+Cmd+R still reloads the whole app
     return;
   }
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(1); }
@@ -1195,7 +1222,7 @@ window.addEventListener('keydown', e => {
   else if (k === 's') setTool('select');
   else if (k === 'p') setTool('pen');
   else if (k === 'h') setTool('highlighter');
-  else if (k === 'l') { if (!LITE) setTool('laser'); }
+  else if (k === 'l') { if (PRES) setTool('laser'); }
   else if (k === 'e') setTool('eraser');
   else if (k === 'f') toggleFs();
   else if (k === 't') toggleBar();
@@ -1337,14 +1364,13 @@ async function reloadDeck() {
 }
 
 // ---------- sample deck: sample.pdf next to index.html (replace that file to change it) ----------
-//            the viewer edition opens sample-viewer.pdf, and sample.pdf if that is missing
 async function sampleDeck() {
   if (EMBED) {   // the deck packed into this page
     const t = atob(EMBED.textContent.replace(/\s+/g, '')), b = new Uint8Array(t.length);
     for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
     return b;
   }
-  for (const f of LITE ? ['sample-viewer.pdf', 'sample.pdf'] : ['sample.pdf']) {
+  for (const f of ['sample.pdf']) {
     const r = await fetch(f, { cache: 'no-cache' });
     if (r.ok) return new Uint8Array(await r.arrayBuffer());
   }
@@ -1688,7 +1714,7 @@ const WIDGET_KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageDow
 var embedHost = null;   // { win, origin } of the page that said hello
 function embedEmit(ev, extra) {
   if (!embedHost) return;
-  const m = Object.assign({ bdltEmbed: 1, ev, release: APP_RELEASE, edition: LITE ? 'viewer' : 'presenter',
+  const m = Object.assign({ bdltEmbed: 1, ev, release: APP_RELEASE, edition: PRES ? 'presenter' : 'viewer',
     page: pdfDoc ? pageNum : 0, pages: pdfDoc ? numPages : 0, name: pdfDoc ? fileName : null }, extra || {});
   try { embedHost.win.postMessage(m, embedHost.origin); } catch (e) {}
 }
@@ -1730,7 +1756,7 @@ function penFromWidget(f, msg) {
 }
 
 // ---------- update check: GitLab stamps the build into APP_VERSION and version.json ----------
-const APP_RELEASE = '1.7.0';            // raise by hand for notable releases
+const APP_RELEASE = '2.0.0';            // raise by hand for notable releases
 const APP_VERSION = '__BUILD__';      // replaced by GitLab with the commit id on every deployment
 const STAMPED = !APP_VERSION.startsWith('__');
 const BUILD4 = STAMPED ? APP_VERSION.slice(0, 4) : 'dev';
@@ -1774,6 +1800,7 @@ function pickBtn(hex, name, pressed, order) {
 }
 function renderSettings() {
   $('#verLbl').textContent = VERSION_TEXT;
+  $('#optPresenter').checked = PRES;
   $('#optPencil').checked = settings.pencil;
   const sp = $('#optSpeed'), gl = $('#optGlide');
   sp.value = settings.stripSpeed; gl.value = settings.stripGlide;
@@ -1814,11 +1841,15 @@ $('#bSetDone').onclick = () => { setPanel.hidden = true; };
 // About: the icon, the version, who made it and what it is built on
 $('#bAbout').onclick = () => {
   $('#aboutTitle').textContent = APP_NAME; $('#aboutVer').textContent = VERSION_TEXT;
-  if (LITE) $('#aboutWhat').textContent = 'Shows the slides of a PDF with their live media, and lets you write on them and save.';
   setPanel.hidden = true; $('#aboutPanel').hidden = false;
 };
 $('#bAboutClose').onclick = () => { $('#aboutPanel').hidden = true; };
-$('#bSetReset').onclick = () => { const pc = settings.pencil; /* keep the Pencil state */ settings = cleanSettings(DEFAULTS); settings.pencil = pc; colors.pen = settings.pen[0]; colors.highlighter = settings.hl[0]; settingsChanged(); };
+$('#bSetReset').onclick = () => { const pc = settings.pencil, pm = settings.presenter; /* keep the Pencil state and presenter mode */ settings = cleanSettings(DEFAULTS); settings.pencil = pc; settings.presenter = pm; colors.pen = settings.pen[0]; colors.highlighter = settings.hl[0]; settingsChanged(); };
+$('#optPresenter').onchange = e => {
+  PRES = settings.presenter = e.target.checked; saveSettings(); applyMode();
+  if (!PRES && tool === 'laser') setTool('hand');
+  embedEmit('state'); renderSettings();
+};
 $('#optPencil').onchange = e => { settings.pencil = e.target.checked; saveSettings(); setTool(settings.pencil ? (tool === 'hand' ? 'pen' : tool) : 'hand'); };
 $('#optDbg').onchange = e => { dbgOn = e.target.checked; if (!dbgOn) { const el = document.getElementById('dbg'); if (el) el.remove(); dbgLines.length = 0; } };
 $('#optSpeed').oninput = e => { settings.stripSpeed = +e.target.value; saveSettings(); renderSettings(); };

@@ -1,7 +1,9 @@
-# BDLT PDF Presenter
+# BDLT PDF Viewer
 
-A full-screen PDF presenter for iPad and Apple Pencil, by the Blockchain & DLT Research Group, UZH.
-It runs in Safari; use Share › Add to Home Screen to install it as a full-screen app.
+A PDF viewer for slides with live media, with a **presenter mode** for lecturers, by the Blockchain
+& DLT Research Group, UZH. It runs in the browser on a computer or an iPad (Share › Add to Home
+Screen installs it as a full-screen app). Called BDLT PDF Presenter until 1.7; since 2.0 it is one
+app, and the presenter is a mode of it (the repository keeps its old name for now).
 
 ## What it does
 
@@ -17,41 +19,37 @@ It runs in Safari; use Share › Add to Home Screen to install it as a full-scre
 - Select (toolbar, next to Navigate; with the mouse): drag over the words of a slide to select
   them and copy them as text, or draw a rectangle next to them (or anywhere with Alt held) to
   copy that area to the clipboard as a picture, with the ink on it. Esc goes back to Navigate.
-- Pen, highlighter, laser pointer and eraser in UZH colours, for Apple Pencil, mouse or finger.
+- Pen, highlighter and eraser in UZH colours (and the laser pointer in presenter mode), for Apple Pencil, mouse or finger.
   The toolbar buttons never move: each tool shows its colour as a dot, and a tap on the tool
   that is already selected opens its colours below it.
 - Save writes the ink into a new PDF.
-- One view: to present, mirror the screen to the projector. The slide overview shows a status
-  row with the elapsed time (tap it to restart), the clock and the slide number. (Separate
-  projector and lecturer views existed until 1.6; they were removed in 1.7.0, see the
-  changelog.)
+- One view: to present, mirror the screen to the projector. (Separate projector and lecturer
+  views existed until 1.6; they were removed in 1.7.0, see the changelog.)
 - About (in Settings): the icon, the version and build, who made it and what it is built on.
-- Settings (gear icon): pen colours (up to 10 of the 10 UZH colours), highlighter colours
-  (the six UZH accents), laser colour (UZH berry or dark green), and slide strip speed and
-  glide; remembered per device.
+- Settings (gear icon): presenter mode, Pencil mode, pen colours (up to 10 of the 10 UZH colours),
+  highlighter colours (the six UZH accents), and in presenter mode the laser colour (UZH berry
+  or dark green) and slide strip speed and glide; remembered per device.
 
-PDFs are opened and annotated on the iPad only; they are never uploaded.
+PDFs are opened and annotated on your own device only; they are never uploaded.
 
-## Viewer edition for students
+## Presenter mode
 
-`viewer.html`, next to the presenter, is the same app as **BDLT PDF Viewer**: for reading the
-slides, playing their videos, animations and widgets, and taking notes on them.
+The app opens as a viewer: reading the slides, playing their videos, animations and widgets,
+writing on them, selecting, saving. **Presenter mode** adds what a lecturer needs:
 
-- Kept: Open, turning pages, first and last slide, slide overview, zoom, pen, highlighter,
-  eraser, undo, clear, save, full screen, pen and highlighter colours, Pencil mode.
-- Left out: the laser pointer, the Reload button,
-  the status row of the overview (elapsed time, clock, slide number), and the settings for the
-  slide strip and the input log.
+- the laser pointer (L), with its colour in Settings;
+- Reload (⌘R, Ctrl+R): reads the PDF again after it was rebuilt, keeping the slide and the ink;
+- the status row of the slide overview: elapsed time (tap it to restart), clock, slide number;
+- the settings for the slide strip (speed, glide) and the input log.
 
-Its address is the presenter's address plus `viewer.html`, for example
-`https://tessonec.github.io/bdlt-pdf-presenter/viewer.html`. A link can open a PDF straight
-away: `viewer.html?pdf=<address of the PDF>` (the PDF's server must allow other sites to read
-it, or the PDF sits on the same site). It opens `sample-viewer.pdf` as its guide deck and keeps
-its settings apart from the presenter's.
+Turn it on in **Settings › Presenter mode**; the device remembers it. For one visit only, the
+address chooses: `?mode=presenter` or `?mode=viewer`. A packed page opens as a viewer, or in
+presenter mode when packed with `--presenter`.
 
-`viewer.html` is not in the repository: the deployment makes it as a copy of `index.html`
-with the name changed (see `.gitlab-ci.yml` and `.github/workflows/pages.yml`), so there is
-one app to maintain. To try it without deploying, open `index.html?viewer=1`.
+`viewer.html` is the same app (a copy made by the deployment), kept so that old links keep
+working; `index.html?viewer=1` and `?profile=viewer` still mean `?mode=viewer`. The first time 2.0
+opens on a device, it takes over the settings of 1.x once: those of the presenter, and then it
+starts in presenter mode, or else those of the viewer. Nothing is removed.
 
 ## Input: Pencil, mouse or finger
 
@@ -88,19 +86,19 @@ tablet with a finger.
 
 ## Open PDFs from the Finder (Open With)
 
-Installed as an app from **Chrome or Edge** (or another Chromium browser, such as Brave) on a computer, BDLT PDF Presenter (and BDLT PDF Viewer)
+Installed as an app from **Chrome or Edge** (or another Chromium browser, such as Brave) on a computer, BDLT PDF Viewer
 is offered for PDF files: right-click a PDF in the Finder (or the Explorer on Windows), choose
-**Open With › BDLT PDF Presenter**. Each file opens in its own window, and Reload reads it again
+**Open With › BDLT PDF Viewer**. Each file opens in its own window, and Reload reads it again
 after it changed on disk. To make it the default for PDFs on a Mac: Get Info on a PDF, Open with,
 choose the app, Change All.
 
-1. Open the presenter's address in Chrome or Edge.
+1. Open the app's address in Chrome or Edge.
 2. Install it: in Chrome, the install icon at the right of the address bar, or ⋮ › Cast, save and
    share › Install page as app; in Edge, … › Apps › Install this site as an app.
 3. The first time a PDF is opened this way, the browser asks once whether the app may open it.
 
 This comes from `file_handlers` in `public/manifest.webmanifest` (`manifest-viewer.webmanifest`
-for the viewer). Only Chromium browsers on computers offer it: an app added with Safari's Add to
+for `viewer.html`, so apps installed from either address keep their identity). Only Chromium browsers on computers offer it: an app added with Safari's Add to
 Dock, or to an iPad's Home Screen, is not offered for files; there, use Open or drag the file in.
 A shortcut made before this release (no manifest then) has to be removed and installed again.
 
@@ -110,7 +108,7 @@ A shortcut made before this release (no manifest then) has to be removed and ins
 tools/bdlt-pdf-preview.sh lecture03.pdf
 ```
 
-opens the presenter in your browser, showing that PDF, and reloads it whenever the file
+opens the app in your browser, showing that PDF, and reloads it whenever the file
 changes on disk (for example each time LaTeX recompiles). The slide you are on and your ink
 are kept; a half-written PDF is ignored until the build has finished. The PDF may not exist
 yet when you start. Everything is served from your own computer (127.0.0.1); stop with Ctrl+C.
@@ -147,13 +145,13 @@ tools/bdlt-pdf-pack.py lecture03.pdf            # writes lecture03.html
 packs BDLT PDF Viewer and that PDF into one web page. The page opens directly on the PDF,
 with its live media, pen and highlighter, and needs no other file: send it as a hand-out, or
 put it on any web server. It loads PDF.js, pdf-lib and the interface typeface from the
-network, as the presenter does. The page is about 150 kB plus four thirds of the PDF.
+network, as the app does. The page is about 150 kB plus four thirds of the PDF.
 
 | Option | Effect |
 |---|---|
 | `-o page.html` | where to write the page |
 | `--title "Lecture 3"` | the name of the page (default: the file name of the PDF) |
-| `--presenter` | pack the presenter edition (laser, Reload, status row) in place of the viewer |
+| `--presenter` | the page opens in presenter mode (laser, Reload, status row) |
 | `--artifact` | write the page content only, for a page shown in a chat (at most 16 MB) |
 | `--hide open,save` | leave these controls out (names in the next section) |
 | `--show nav,counter` | keep these controls only |
@@ -195,7 +193,7 @@ tools/bdlt-pdf-pack.py lecture03.pdf --show nav,counter     in a packed page
 <script type="application/json" id="bdltConfig">{"hide": ["open", "save"]}</script>
 ```
 
-The last one goes into the page itself, anywhere before the presenter's own script; the packer
+The last one goes into the page itself, anywhere before the app's own script; the packer
 writes it for `--hide` and `--show`. `show` leaves the toolbar itself in place: only `hide`
 with `toolbar` removes it. The address can switch off more than the page does; it cannot bring
 back what the page has switched off. A name that does not exist is reported in the browser's
@@ -204,14 +202,14 @@ now, and the packer leaves it out with a note.
 
 ## Showing the app inside another page
 
-A page that shows the presenter in a frame (BDLT TeX Studio's deck panel, a learning platform)
+A page that shows the app in a frame (BDLT TeX Studio's deck panel, a learning platform)
 drives it with messages: it sends `goto`, `next`, `prev` or a PDF (`open`), and the app reports
 every change of slide. The messages are described in [`docs/embedding.md`](docs/embedding.md);
 `test/embed-host.html` is a page for trying them by hand. Not in a release yet.
 
 ## Media in slides (video, animations, interactive widgets)
 
-PDFs can carry live media that the presenter plays on top of the slide: MP4 video, audio,
+PDFs can carry live media that the app plays on top of the slide: MP4 video, audio,
 animated images, frame animations (the replacement for `animate`'s `\animategraphics`) and
 interactive HTML widgets (sliders, Plotly, D3 networks). The format is defined in
 [`docs/media-spec.md`](docs/media-spec.md) (v1); the LaTeX side lives in `bdlt-beamer-media`.
@@ -228,9 +226,8 @@ Other PDF viewers simply show the placeholder image.
 | `public/sample.pdf` | The guide deck that opens first; replace it to change the default deck |
 | `public/icon.png` | Home Screen icon (iPad only accepts PNG; at least 180×180 px) |
 | `public/icon.svg` | Browser tab icon and editable icon source |
-| `public/sample-viewer.pdf` | The guide deck of the viewer edition |
 | `source/guide-deck/` | Source of both guide decks, in LaTeX Beamer on the BDLT26 theme, with two live figures; `./build.sh` there builds them and copies them to `public/` (see its `README.md`) |
-| `test/browser/checks.js` | Browser checks of the app, both editions, packed pages and the embedding interface (below) |
+| `test/browser/checks.js` | Browser checks of the app in both modes, packed pages and the embedding interface (below) |
 | `test/embed-host.html` | A page that frames the app and drives it, for trying the embedding interface by hand |
 
 The app loads PDF.js and pdf-lib from cdnjs, so it needs an internet connection when opened.
@@ -248,7 +245,7 @@ NODE_PATH=$(npm root -g) node test/browser/checks.js
 ```
 
 Runs the app in headless Chromium (Playwright: `npm i -g playwright`, then `npx playwright install
-chromium`), with the network for cdnjs: the presenter and viewer editions, keys, overview, ink,
+chromium`), with the network for cdnjs: viewer and presenter mode, the settings of 1.x carried over, keys, overview, ink,
 open and close, packed pages (also with `--artifact`, inside a page of its own), old addresses
 with `?hide=projector`, and every command of the embedding interface. It writes nothing into the
 repository. The guide decks have their own checks: `source/guide-deck/build.sh check`.

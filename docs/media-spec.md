@@ -8,7 +8,7 @@ Producer side: `bdlt-beamer-media` (LaTeX package, widgets, decks)
 
 This document is the contract between the two projects. The **producer** writes PDF slides
 (normally LaTeX/Beamer on the BDLT26 template) that contain media markers. The **presenter**
-(BDLT PDF Presenter) finds the markers and plays the media live on top of the slide. Neither
+(BDLT PDF Viewer since 2.0, BDLT PDF Presenter before) finds the markers and plays the media live on top of the slide. Neither
 side needs to know the other's internals; both follow this document.
 
 The key words MUST, SHOULD and MAY are used in their usual sense.

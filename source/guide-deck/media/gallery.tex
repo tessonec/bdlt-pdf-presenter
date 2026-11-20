@@ -1,5 +1,5 @@
 % bdlt-units: cm
-% gallery.tex -- every live figure of this folder on its frame, for BDLT PDF Presenter.
+% gallery.tex -- every live figure of this folder on its frame, for BDLT PDF Viewer.
 %   python3 <bdlt-beamer-media>/tools/bdlt-deck.py build gallery.tex --no-handout     -> build/gallery.pdf
 \documentclass{beamer}
 \usetheme[media]{BDLT26}
@@ -8,7 +8,7 @@
 \usetikzlibrary{svg.path}
 \input{poster.tex}   % \guideposter: the posters of the live figures as TikZ drawings
 \title{Live figures of the guide deck}
-\subtitle{BDLT PDF Presenter}
+\subtitle{BDLT PDF Viewer}
 \author{Blockchain \& DLT Research Group, UZH}
 \date{Gallery}
 \titlegraphic{cover}
@@ -29,7 +29,7 @@
   \bdltfullimage{Slides that run}
     {\guideposter{alive/alive-poster.tex}{1147}{445}%
      \bdltwidget[id=alive, poster=blank-poster.pdf, title={A chain of blocks: a picture on the left, running on the right}]{alive/alive.html}}
-    {Left: what every PDF viewer shows. Right: the same figure, run by BDLT PDF Presenter.
+    {Left: what every PDF viewer shows. Right: the same figure, run by BDLT PDF Viewer.
      If pressing play changes nothing, you are reading this PDF somewhere else.}
   \bdltsource{alive: slide S15 of the guide deck.}
 \end{frame}

@@ -31,7 +31,7 @@ out = ["""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The live figures of the guide deck of BDLT PDF Presenter</title>
+<title>The live figures of the guide deck of BDLT PDF Viewer</title>
 <!-- Written by make-figures.py from the sources of the figures; do not edit. The key "figure"
      (x-figure=... on the slide, ?figure=... in a browser) chooses which one runs. -->"""]
 out += links

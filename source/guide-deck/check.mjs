@@ -1,4 +1,4 @@
-// check.mjs -- the two live figures of the guide deck, operated inside BDLT PDF Presenter.
+// check.mjs -- the two live figures of the guide deck, operated inside BDLT PDF Viewer.
 //
 //   node check.mjs            (./build.sh check runs it after building the decks)
 //

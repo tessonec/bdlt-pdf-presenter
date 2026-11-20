@@ -8,7 +8,7 @@ the figure was changed and the poster was not made again, or TeX draws something
 from the browser. So, for each figure:
   1. the poster made again just now (build/<name>-poster-fresh.tex) must be the poster kept in
      media/<name>/ (apart from the two lines of comment at its top);
-  2. on its slide in build/deck.pdf and build/deck-viewer.pdf, the poster must look like the
+  2. on its slide in build/deck.pdf, the poster must look like the
      picture of the figure taken in the browser (build/<name>-live.png). Both are blurred by
      1.5 CSS px first, so that the soft edges of letters do not count; then at most 0.05 % of the
      picture may differ clearly. A missing word, a wrong colour or a shift of two pixels is more.
@@ -42,7 +42,7 @@ for name, title, W, H, AREA_CM in FIGURES:
         sys.exit("Run media/%s/build.sh fresh first (./build.sh check does)." % name)
     say(body(fresh) == body(kept), "%s: the poster kept in media/%s/ is the one the figure gives now" % (name, name))
     shot = Image.open(live).convert("RGB")
-    for deck in ("deck.pdf", "deck-viewer.pdf"):
+    for deck in ("deck.pdf",):
         pdf = pdfium.PdfDocument(os.path.join(DECK, "build", deck))
         pages = [i for i in range(len(pdf)) if title in pdf[i].get_textpage().get_text_range()]
         if len(pages) != 1:

@@ -1,6 +1,6 @@
 # Live figures of the guide deck: start here
 
-This folder holds the media of the guide deck of BDLT PDF Presenter (`../deck.tex`): the cover and
+This folder holds the media of the guide deck of BDLT PDF Viewer (`../deck.tex`): the cover and
 two live figures that document the presenter by being operated. Made on 5 October 2026 with the
 release beamer-v3.4.1 of `bdlt-beamer-media`, by the rules of the skill `bdlt-media`, with the
 departures listed under "Decisions".
@@ -12,7 +12,7 @@ departures listed under "Decisions".
 | `gestures/` | in words (an interactive figure) | S06 | The page with its four tap zones; a tapped zone lights up like a lamp of the Simon game | a figure that answers taps at places; state-driven flashes; a triple tap with a time limit |
 | `alive/` | in words (a small simulation) | S15 | One figure twice: a still picture on the left, running on the right | a run computed once from a seed and looked up per step; a slide that tells readers of other viewers what they miss |
 | `figures/` | | S06, S15 | `guide-figures.html`: both figures in one file, which is what the deck embeds (decision 7) | several figures of a deck sharing their fonts and library |
-| `cover.svg`, `cover.pdf`, `make-cover.mjs` | | S01 | the picture of the title slide, as a vector drawing | |
+| `cover.svg`, `cover.pdf`, `make-cover.mjs` | | S01 | the picture of the title slide, as a vector drawing: since 2.0 the app's icon (`public/icon.svg`, without its own square) on the cover blue | |
 
 ## What they share
 
@@ -124,7 +124,7 @@ Building a component again gives the same `.html` and the same poster, byte for 
 
 Copy its folder with `style/`, `bar/`, `make-poster-tikz.mjs`, `poster.tex` and
 `blank-poster.pdf` into the `media/` of that deck, put `\usetikzlibrary{svg.path}` and
-`\input{media/poster.tex}` into its preamble, and take the frame from the figure's README. Both figures are about BDLT PDF Presenter, so they fit decks
+`\input{media/poster.tex}` into its preamble, and take the frame from the figure's README. Both figures are about BDLT PDF Viewer, so they fit decks
 that introduce it (a first lecture of a course, a workshop on the tools).
 
 ## Make a new one here

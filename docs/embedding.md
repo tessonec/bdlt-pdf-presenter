@@ -1,6 +1,6 @@
-# Embedding the presenter in another page
+# Embedding BDLT PDF Viewer in another page
 
-For pages that show BDLT PDF Presenter or Viewer in a frame and want to drive it: BDLT TeX Studio's
+For pages that show BDLT PDF Viewer (until 1.7 BDLT PDF Presenter) in a frame and want to drive it: BDLT TeX Studio's
 deck panel, a learning platform, a dashboard. This replaces patching the app (TeX Studio's
 `viewer-bridge.js`, which reads the slide counter and sends keys): use these messages, not the
 app's internals, which change between releases.
@@ -15,7 +15,8 @@ else (`README.md`, section on controls):
 
 ```
 index.html?hide=ink,laser,save,settings          the editor's view of TeX Studio
-viewer.html?show=nav,counter,overview,fullscreen
+index.html?mode=presenter&hide=save            presenter mode (with Reload), without Save
+index.html?show=nav,counter,overview,fullscreen
 index.html?pdf=build/deck.pdf&watch=1            open a PDF from the same site, reload when it changes
 ```
 
@@ -65,14 +66,15 @@ Every event carries the same fields:
 | `ev` | `ready`, `state`, `page`, `loaded`, `reload` or `error` |
 | `page`, `pages` | slide shown (1-based) and number of slides; `0` before a PDF is open |
 | `name` | file name of the open PDF, or `null` |
-| `release` | release of the app, e.g. `1.7.0` |
-| `edition` | `presenter` or `viewer` |
+| `release` | release of the app, e.g. `2.0.0` |
+| `edition` | `presenter` or `viewer`: since 2.0 the mode the app is in (presenter mode or not); the name of the field is kept |
 | `error` | only with `ev: 'error'`: what went wrong |
 
 - `page` comes on every change of slide, however it happened (keys, taps, overview, a command).
 - `loaded` comes when a PDF has been opened (after the `page` of its first slide shown), also
   when the lecturer opens or drops one, and on every reload of `?pdf=…&watch=1`.
-- `reload`: the lecturer pressed Reload (or ⌘R, Ctrl+R) while a PDF sent with `open` is shown.
+- `reload`: since 2.0 the Reload button and ⌘R exist in presenter mode only: a host that answers
+  `reload` frames the app with `?mode=presenter`. The lecturer pressed Reload (or ⌘R, Ctrl+R) while a PDF sent with `open` is shown.
   Answer with `open` and `keepPage: true`.
 - `error`: an unknown command, `open` without bytes, or bytes that are not a PDF.
 

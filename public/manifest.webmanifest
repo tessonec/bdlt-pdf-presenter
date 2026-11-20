@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "BDLT PDF Presenter",
-  "short_name": "BDLT Presenter",
-  "description": "Present and annotate PDF slides, with live media, pen and highlighter.",
+  "name": "BDLT PDF Viewer",
+  "short_name": "BDLT Viewer",
+  "description": "Shows PDF slides with their live media, lets you write on them and save; with a presenter mode for lecturers.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

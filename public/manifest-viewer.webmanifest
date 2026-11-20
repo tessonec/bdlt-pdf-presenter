@@ -2,7 +2,7 @@
   "id": "./viewer.html",
   "name": "BDLT PDF Viewer",
   "short_name": "BDLT Viewer",
-  "description": "Present and annotate PDF slides, with live media, pen and highlighter.",
+  "description": "Shows PDF slides with their live media, lets you write on them and save; with a presenter mode for lecturers.",
   "start_url": "./viewer.html",
   "scope": "./",
   "display": "standalone",

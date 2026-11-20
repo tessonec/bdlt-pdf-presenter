@@ -4,7 +4,7 @@
     python3 make-latin-style.py /path/to/bdlt-beamer-media     -> bdlt-style-latin.css (next to this file)
 
 bdltplots/web/bdlt-style.css of the repository carries the complete Source Sans 3 in two weights
-(413 kB of 415 kB). The guide deck of BDLT PDF Presenter is downloaded by every visitor, so its
+(413 kB of 415 kB). The guide deck of BDLT PDF Viewer is downloaded by every visitor, so its
 figures take the same style with the same font in both weights, cut down to the letters, digits
 and signs of the keyboard (U+0020 to U+007E) and every other character that the sources of the
 figures contain (they are collected below, so a new one is taken in by the next build).
