@@ -13,7 +13,7 @@ Updated 20 November 2026, 22:45 Zurich (claude.ai chat linked to the Mac).
   - **Fix of `--artifact`** (bdlt-lib-analytics' note of 20 Nov): the `[hidden]` rule is now in the
     body stylesheet too, so packed chat pages no longer show every hidden panel.
   - With it: Open With (13 Oct) and the embedding interface (15 Nov), now **tried in Chromium**.
-  - `test/browser/checks.js`: 39 browser checks (both editions, keys, overview, ink, Ctrl+O/W,
+  - `test/browser/checks.js`: 37 browser checks (both editions, keys, overview, ink, Ctrl+O/W,
     packed pages incl. `--artifact`, `?hide=projector`, every embedding command). All pass; the
     `--artifact` check fails on 1.6.3, as it should.
   - Guide decks rebuilt with BDLT26 v3.4.1 (and `widgets/lib/bdlt-icons.js` of the theme's HEAD,

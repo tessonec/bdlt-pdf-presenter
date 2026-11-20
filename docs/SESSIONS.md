@@ -4,4 +4,4 @@
 
 2026-11-15T17:10Z | 2026-11-15T17:15Z | Claude Code on the Mac (tero-run), cut off by a tmux restart | 3672fdc (uncommitted work) | Embedding interface begun: index.html, docs/embedding.md, CHANGELOG
 2026-11-15T17:21Z | 2026-11-15T17:31Z | Claude Code on the Mac (tero-run hand) | 43045b4 | Embedding interface finished (two fixes), test/embed-host.html, README; CLAUDE.md, STATE, SESSIONS created; Taller told
-2026-11-20T21:17Z | 2026-11-20T21:48Z | claude.ai chat (cloud, linked to the Mac) | (see next commit) | Release 1.7.0: one view only, --artifact fix, browser checks in test/, guide decks rebuilt, skill reworked
+2026-11-20T21:17Z | 2026-11-20T21:48Z | claude.ai chat (cloud, linked to the Mac) | f1e7e1c (tag 1.7.0) | Release 1.7.0: one view only, --artifact fix, browser checks in test/, guide decks rebuilt, skill reworked
