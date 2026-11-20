@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.1 (20 November 2026)
+
+### Added
+- **`presenter.html`**: the same app, always in presenter mode, whatever is saved on the device and
+  also when the stored settings are lost. Lecturers install the app from there (iPad: Share › Add
+  to Home Screen, "BDLT Presenter"; computer: install from Chrome, Edge or Brave, "BDLT PDF Viewer
+  (Presenter)"). Its own install identity (`manifest-presenter.webmanifest`), so an installed
+  presenter opens `presenter.html` every time and is offered in Open With. The deployments make it
+  as a copy of `index.html`, as they do `viewer.html`. README: "Install it as a presenter".
+- Settings says, on `presenter.html`, that this address always opens in presenter mode; on the
+  other addresses it points lecturers to it. Guide slide S18 names it.
+- Browser checks for it (55 checks).
+
+### Fixed
+- `source/guide-deck/outline.md` of 2.0.0 had not been committed.
+
 ## 2.0.0 (20 November 2026)
 
 One app: **BDLT PDF Viewer**, a PDF viewer for slides with live media that has a **presenter

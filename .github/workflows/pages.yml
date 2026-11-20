@@ -32,6 +32,9 @@ jobs:
       - name: Make viewer.html (the same app, kept for old links)
         run: |
           sed -e 's/href="manifest.webmanifest"/href="manifest-viewer.webmanifest"/' public/index.html > public/viewer.html
+      - name: Make presenter.html (the same app, always in presenter mode)
+        run: |
+          sed -e 's/href="manifest.webmanifest"/href="manifest-presenter.webmanifest"/' public/index.html > public/presenter.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

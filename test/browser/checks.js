@@ -21,6 +21,7 @@ const MEDIA_PDF = path.join(ROOT, 'test', 'media', 'media-test-v1.pdf');
 const index = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
 fs.writeFileSync(path.join(TMP, 'viewer.html'), index.replace('href="manifest.webmanifest"', 'href="manifest-viewer.webmanifest"'));   // as the deployment makes it
 fs.writeFileSync(path.join(TMP, 'test-blank.html'), '');
+fs.writeFileSync(path.join(TMP, 'presenter.html'), index.replace('href="manifest.webmanifest"', 'href="manifest-presenter.webmanifest"'));   // as the deployment makes it
 const pack = (args, out) => execFileSync('python3', [path.join(ROOT, 'tools', 'bdlt-pdf-pack.py'), ...args, '-o', path.join(TMP, out)], { stdio: 'pipe' });
 pack([path.join(PUB, 'sample.pdf'), '--artifact', '--title', 'Packed'], 'art-body.html');
 // a chat shows a page written with --artifact inside a skeleton of its own: imitate that
@@ -149,6 +150,28 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     ok(await p.evaluate(() => document.querySelector('link[rel="manifest"]').getAttribute('href')) === 'manifest-viewer.webmanifest', 'viewer.html: keeps its install identity');
     ok(!p.errs.length, 'viewer.html: no errors', p.errs);
     await p.close();
+  }
+
+  // 3b. presenter.html: always presenter mode, even with the setting off or the settings gone
+  {
+    const ctx = await browser.newContext(); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(BASE + 'test-blank.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('bdlt-pdf-settings', JSON.stringify({ presenter: false })); });
+    await p.goto(BASE + 'presenter.html'); await p.waitForTimeout(3000);
+    ok((await presTools(p)).join() === 'true,true', 'presenter.html: presenter mode although the setting is off', await presTools(p));
+    await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(3000);
+    ok((await presTools(p)).join() === 'true,true', 'presenter.html: presenter mode with the saved settings gone', await presTools(p));
+    const id = await p.evaluate(() => [document.querySelector('link[rel="manifest"]').getAttribute('href'), document.querySelector('meta[name="apple-mobile-web-app-title"]').content]);
+    ok(id.join() === 'manifest-presenter.webmanifest,BDLT Presenter', 'presenter.html: its own install identity (manifest, home-screen name)', id);
+    const s = await ctx.newCDPSession(p); const m = await s.send('Page.getAppManifest'); const ie = await s.send('Page.getInstallabilityErrors');
+    const j = JSON.parse(m.data || '{}');
+    ok(j.start_url && j.start_url.endsWith('/presenter.html') && !ie.installabilityErrors.length, 'presenter.html: installable, and the installed app opens presenter.html', [j.start_url, ie.installabilityErrors]);
+    await p.click('#bSettings'); await p.waitForTimeout(200);
+    ok(/always opens in presenter mode/.test(await p.textContent('#presNote')), 'presenter.html: Settings says that this address always opens in presenter mode');
+    await p.click('#bSetDone');
+    await p.goto(BASE + 'index.html'); await p.waitForTimeout(2500);
+    ok((await presTools(p)).join() === 'false,false', 'presenter.html changes nothing for index.html on the same device', await presTools(p));
+    ok(!errs.length, 'presenter.html: no errors', errs);
+    await ctx.close();
   }
 
   // 4. packed pages

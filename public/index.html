@@ -367,7 +367,9 @@ const $ = s => document.querySelector(s);
 // One app since 2.0: BDLT PDF Viewer, with a presenter mode that adds the lecturer's tools (laser
 // pointer, Reload, the status row of the overview, the fine-tuning settings). Presenter mode is a
 // setting remembered per device; the address (?mode=presenter or ?mode=viewer) or a packed page
-// (data-edition) can choose it for one visit. viewer.html is the same file, kept for old links.
+// (data-edition) can choose it for one visit. presenter.html (2.0.1) is the same file and always
+// opens in presenter mode, whatever is saved: lecturers install the app from there. viewer.html is
+// the same file too, kept for old links.
 // A deck inside the page: tools/bdlt-pdf-pack.py packs this file and one PDF into a single page
 // (a hand-out, or a page shown in a chat). Such a page opens on its own PDF in place of the guide
 // deck and needs no other file. data-name is the file name; data-edition="presenter" opens it in
@@ -376,15 +378,19 @@ const EMBED = document.getElementById('bdltDeck');
 const HOME_NAME = EMBED ? (EMBED.dataset.name || 'slides.pdf') : 'sample.pdf';
 const APP_NAME = 'BDLT PDF Viewer';
 const VIEWER_PAGE = /(^|\/)viewer\.html$/i.test(location.pathname);
+const PRESENTER_PAGE = /(^|\/)presenter\.html$/i.test(location.pathname);
 // the mode asked for by this visit, if any: 'presenter', 'viewer' or null (then the setting decides)
 const MODE_ASKED = (() => {
   const q = new URLSearchParams(location.search), m = (q.get('mode') || q.get('profile') || '').toLowerCase();
   if (m === 'presenter' || m === 'viewer') return m;
   if (q.has('viewer')) return 'viewer';
+  if (PRESENTER_PAGE) return 'presenter';   // the lecturer's address: presenter mode even when the saved settings are gone
   if (EMBED) return EMBED.dataset.edition === 'presenter' ? 'presenter' : 'viewer';
   return null;
 })();
-{ const mf = document.querySelector('link[rel="manifest"]'); if (mf && VIEWER_PAGE) mf.href = 'manifest-viewer.webmanifest'; }   // installs made from viewer.html keep their identity
+// each address has its own install identity: an app installed from presenter.html opens presenter.html
+{ const mf = document.querySelector('link[rel="manifest"]'); if (mf && (VIEWER_PAGE || PRESENTER_PAGE)) mf.href = VIEWER_PAGE ? 'manifest-viewer.webmanifest' : 'manifest-presenter.webmanifest';
+  const t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t && PRESENTER_PAGE) t.content = 'BDLT Presenter'; }
 // ---------- which controls are shown ----------
 // Every control is shown unless the page or the address switches it off:
 //   in the page      a script element of type application/json with the id bdltConfig, anywhere before
@@ -1756,7 +1762,7 @@ function penFromWidget(f, msg) {
 }
 
 // ---------- update check: GitLab stamps the build into APP_VERSION and version.json ----------
-const APP_RELEASE = '2.0.0';            // raise by hand for notable releases
+const APP_RELEASE = '2.0.1';            // raise by hand for notable releases
 const APP_VERSION = '__BUILD__';      // replaced by GitLab with the commit id on every deployment
 const STAMPED = !APP_VERSION.startsWith('__');
 const BUILD4 = STAMPED ? APP_VERSION.slice(0, 4) : 'dev';
@@ -1801,6 +1807,7 @@ function pickBtn(hex, name, pressed, order) {
 function renderSettings() {
   $('#verLbl').textContent = VERSION_TEXT;
   $('#optPresenter').checked = PRES;
+  $('#presNote').textContent = PRESENTER_PAGE ? 'This address (presenter.html) always opens in presenter mode; the switch lasts until the app is opened again.' : 'For lecturers: adds the laser pointer, Reload, the elapsed time and clock in the slide overview, and the settings for the slide strip. Remembered on this device. Lecturers can install the app from presenter.html, which always opens in presenter mode.';
   $('#optPencil').checked = settings.pencil;
   const sp = $('#optSpeed'), gl = $('#optGlide');
   sp.value = settings.stripSpeed; gl.value = settings.stripGlide;

@@ -9,6 +9,8 @@ pages:
     - echo "{\"version\":\"${CI_COMMIT_SHORT_SHA}\"}" > public/version.json
     # viewer.html: the same app since 2.0, kept for old links; only its install identity differs (see README)
     - sed -e 's/href="manifest.webmanifest"/href="manifest-viewer.webmanifest"/' public/index.html > public/viewer.html
+    # presenter.html (2.0.1): the same app, always in presenter mode; lecturers install it from there
+    - sed -e 's/href="manifest.webmanifest"/href="manifest-presenter.webmanifest"/' public/index.html > public/presenter.html
     - echo "The site will be deployed to $CI_PAGES_URL"
   artifacts:
     paths:

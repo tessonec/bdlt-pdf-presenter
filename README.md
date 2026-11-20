@@ -46,6 +46,28 @@ Turn it on in **Settings › Presenter mode**; the device remembers it. For one 
 address chooses: `?mode=presenter` or `?mode=viewer`. A packed page opens as a viewer, or in
 presenter mode when packed with `--presenter`.
 
+### Install it as a presenter (lecturers)
+
+To have an app that is **always** a presenter, install it from **`presenter.html`** instead of the
+main address: `https://tessonec.github.io/bdlt-pdf-presenter/presenter.html` (or the same name next
+to any copy of the app). That address opens in presenter mode whatever is saved on the device,
+also when the app's stored settings are lost (website data cleared, a new installation, a
+Home Screen app that keeps its data apart from Safari), and an app installed from it opens it
+again every time.
+
+- **iPad or iPhone:** open `presenter.html` in Safari, then Share › Add to Home Screen. The icon is
+  called "BDLT Presenter".
+- **Mac or PC:** open `presenter.html` in Chrome, Edge or Brave, then install it: the install icon
+  at the right of the address bar, or the browser's menu › Install page as app (Chrome: Cast,
+  save and share › Install page as app). It is called "BDLT PDF Viewer (Presenter)", and it is
+  offered in the Finder's Open With for PDFs.
+- **Already installed** from the main address or `viewer.html`: remove that app, then install it
+  again from `presenter.html`. The new app may start with the default colours: choose them again
+  in Settings.
+
+Students install from the main address (or `viewer.html`) and get the viewer. In presenter.html the
+Settings switch still works, until the app is opened again.
+
 `viewer.html` is the same app (a copy made by the deployment), kept so that old links keep
 working; `index.html?viewer=1` and `?profile=viewer` still mean `?mode=viewer`. The first time 2.0
 opens on a device, it takes over the settings of 1.x once: those of the presenter, and then it
