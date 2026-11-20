@@ -22,7 +22,7 @@ Playwright (`npm install playwright`); `media` needs `pip install fonttools brot
 | `outline.md` | one row per slide, with its ID |
 | `make-icons.py`, `guide-icons.tex` | the toolbar icons as TikZ drawings (the same paths as in `public/index.html`) |
 | `media/` | the cover and the two live figures; start with `media/README.md` |
-| `check.mjs` | operates both figures in the presenter, lecturer view and projector window |
+| `check.mjs` | operates both figures in the presenter and checks their state after every step |
 | `media/check-posters.py` | compares the poster of each figure, as it stands in the built decks, with the figure in the browser |
 
 Every picture is a vector drawing: the PDF has no bitmap. The presenter's deck is 143 kB (the

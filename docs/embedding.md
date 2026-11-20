@@ -5,8 +5,8 @@ deck panel, a learning platform, a dashboard. This replaces patching the app (Te
 `viewer-bridge.js`, which reads the slide counter and sends keys): use these messages, not the
 app's internals, which change between releases.
 
-Added after 1.6.3 (under "Unreleased" in `CHANGELOG.md`). `release` in every reply says which
-release answers; a release without the interface never answers `hello`.
+Added in 1.7.0. `release` in every reply says which release answers; a release without the
+interface never answers `hello`. Checked in a browser by `test/browser/checks.js`.
 
 ## Choose the controls with the address
 
@@ -65,7 +65,7 @@ Every event carries the same fields:
 | `ev` | `ready`, `state`, `page`, `loaded`, `reload` or `error` |
 | `page`, `pages` | slide shown (1-based) and number of slides; `0` before a PDF is open |
 | `name` | file name of the open PDF, or `null` |
-| `release` | release of the app, e.g. `1.6.3` |
+| `release` | release of the app, e.g. `1.7.0` |
 | `edition` | `presenter` or `viewer` |
 | `error` | only with `ev: 'error'`: what went wrong |
 
@@ -81,7 +81,6 @@ Every event carries the same fields:
 - It does not turn the keys of the host into slide changes: the host sends `next` and `prev`.
   Keys pressed inside the frame work as always.
 - No ink, laser, save or settings commands; hide those controls with `?hide=` instead.
-- The projector window (separate views) is not reported; `page` follows the lecturer's copy.
 
 ## Trying it
 

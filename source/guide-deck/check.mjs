@@ -2,10 +2,10 @@
 //
 //   node check.mjs            (./build.sh check runs it after building the decks)
 //
-// Serves ../../public (the presenter) with build/deck.pdf, opens it, switches to separate views
-// (a projector window), and then for each figure: taps and presses in the lecturer's copy, and
-// compares the state and the picture of the projector's copy after every step. Also: the figures
-// load nothing from the network, nothing overflows its box, and every chip keeps its width.
+// Serves ../../public (the presenter) with build/deck.pdf, opens it, and for each figure taps and
+// presses in it and checks its state after every step. Also: the figures load nothing from the
+// network, nothing overflows its box, and every chip keeps its width. (Until 1.7.0 it also compared
+// the projector window's copy; separate views are gone.)
 // Needs Playwright (npm install playwright; CHROMIUM=/path to use another browser).
 import { createRequire } from 'module';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -35,10 +35,7 @@ page.on('pageerror', e => errors.push(e.message));
 ctx.on('request', q => { let fr = null; try { fr = q.frame(); } catch (e) {} if (fr && fr.parentFrame() && !/^(data|blob|about):/.test(q.url())) fromFrames.push(q.url()); });
 await page.goto(base + '/index.html?pdf=deck.pdf'); await page.waitForTimeout(4000);
 const pages = parseInt((await page.textContent('#counter')).split('/')[1], 10);
-ok(pages >= 11, 'the deck opens in the presenter', 'counter: ' + await page.textContent('#counter'));
-const [aud] = await Promise.all([ctx.waitForEvent('page'), page.click('#bPresent')]);
-aud.on('pageerror', e => errors.push('projector: ' + e.message));
-await aud.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(3000);
+ok(pages >= 10, 'the deck opens in the presenter', 'counter: ' + await page.textContent('#counter'));
 
 // the live figure of the page that is shown, in a window: its frame, or null
 async function figure(win, marker) {
@@ -72,29 +69,28 @@ const picture = fr => fr.evaluate(() => JSON.stringify({ state: window.bdlt.stat
     .map(e => e.tagName + ':' + (e.textContent || '') + ':' + (e.getAttribute('class') || '').replace(' lit', '') + ':' + (e.getAttribute('stroke') || '')).join('|') }));
 const fits = fr => fr.evaluate(() => { const d = document.documentElement, bar = document.querySelector('.bar'); return d.scrollWidth <= innerWidth && d.scrollHeight <= innerHeight && (!bar || bar.scrollWidth <= bar.clientWidth + 1); });
 const chipWidths = fr => fr.evaluate(() => [...document.querySelectorAll('.chip')].map(c => Math.round(c.getBoundingClientRect().width)).join(','));
-async function same(l, a, what) { await page.waitForTimeout(450); const x = await picture(l), y = await picture(a); ok(x === y, 'projector shows the same: ' + what, x === y ? '' : '\n   lecturer  ' + x.slice(0, 300) + '\n   projector ' + y.slice(0, 300)); }
 
 // ---- The four zones together (the live gesture slide)
 let at = await goTo('tap zones');
 ok(at > 0, 'the slide with the gestures figure is found');
-let L = await figure(page, '#svg'), A = await figure(aud, '#svg');
-ok(!!L && !!A, 'the figure runs in the lecturer view and in the projector window');
-if (L && A) {
-  ok(await L.evaluate(() => bdlt.role) === 'lecturer' && await A.evaluate(() => bdlt.role) === 'projector', 'roles: lecturer and projector');
+let L = await figure(page, '#svg');
+ok(!!L, 'the figure runs in the presenter');
+if (L) {
+  ok(await L.evaluate(() => bdlt.role) === 'single', 'role: single (one view)');
   ok(await L.evaluate(() => bdlt.state.p === 1 && !bdlt.state.bar && !bdlt.state.sheet), 'starts at slide 1, toolbar off, overview closed');
   const w0 = await chipWidths(L);
   const zone = async (fx, fy) => { const b = await L.evaluate(() => { const r = document.querySelector('#svg g rect').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await clickAt(L, b[0] + fx * b[2], b[1] + fy * b[3]); };
-  await zone(0.85, 0.4); ok(await L.evaluate(() => bdlt.state.p === 2 && bdlt.state.hit === 'next'), 'right third: next slide'); await same(L, A, 'after next');
+  await zone(0.85, 0.4); ok(await L.evaluate(() => bdlt.state.p === 2 && bdlt.state.hit === 'next'), 'right third: next slide');
   ok((await page.textContent('#counter')).startsWith(at + ' '), 'the tap stays in the figure: the presenter does not turn its page');
   await zone(0.15, 0.4); ok(await L.evaluate(() => bdlt.state.p === 1), 'left third: previous slide');
   await zone(0.15, 0.4); ok(await L.evaluate(() => bdlt.state.p === 1 && bdlt.state.msg === 'first'), 'left third on the first slide: stays, and says so');
-  await zone(0.5, 0.1); ok(await L.evaluate(() => bdlt.state.bar === true), 'top centre: the toolbar shows'); await same(L, A, 'toolbar on');
+  await zone(0.5, 0.1); ok(await L.evaluate(() => bdlt.state.bar === true), 'top centre: the toolbar shows');
   await zone(0.5, 0.5); ok(await L.evaluate(() => bdlt.state.msg === 'middle' && bdlt.state.p === 1), 'the middle does nothing');
   await zone(0.5, 0.88); await page.waitForTimeout(700);
   ok(await L.evaluate(() => bdlt.state.taps === 0 && !bdlt.state.sheet && bdlt.state.msg === 'slow'), 'one tap in the lower quarter is forgotten after a moment');
   for (let i = 0; i < 3; i++) await zone(0.5, 0.88);
-  ok(await L.evaluate(() => bdlt.state.sheet === true), 'three quick taps: the overview opens'); await same(L, A, 'overview open');
-  await zone(0.5, 0.5); ok(await L.evaluate(() => !bdlt.state.sheet && bdlt.state.msg === 'close'), 'with the overview open, the next tap closes it'); await same(L, A, 'overview closed again');
+  ok(await L.evaluate(() => bdlt.state.sheet === true), 'three quick taps: the overview opens');
+  await zone(0.5, 0.5); ok(await L.evaluate(() => !bdlt.state.sheet && bdlt.state.msg === 'close'), 'with the overview open, the next tap closes it');
   // the lamp: a zone is lit at once when it is tapped, then fades
   const lit = await L.evaluate(() => { const r = document.querySelector('#svg g rect').getBoundingClientRect(), s = document.querySelector('#svg');
     s.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width * 0.85, clientY: r.top + r.height * 0.4, button: 0, pointerType: 'touch', bubbles: true }));
@@ -107,41 +103,41 @@ if (L && A) {
   ok(await L.evaluate(() => !!bdlt.state.g && bdlt.state.g.seq.length === 8), 'right, right, left, right, right starts the memory game');
   const PADS = { prev: [0.17, 0.5], next: [0.83, 0.5], bar: [0.5, 0.19], sheet: [0.5, 0.81] };
   const turn = async n => { for (let i = 0; i < 150; i++) { if (await L.evaluate(n => bdlt.state.g.ph === 'input' && bdlt.state.g.n === n && !bdlt.state.g.on, n)) return true; await page.waitForTimeout(50); } return false; };
-  ok(await turn(1), 'the game shows one lamp and waits for the answer'); await same(L, A, 'the game, round 1');
+  ok(await turn(1), 'the game shows one lamp and waits for the answer');
   const seq = await L.evaluate(() => bdlt.state.g.seq);
   await zone(...PADS[seq[0]]); ok(await turn(2), 'the right lamp leads to round 2');
   ok(await L.evaluate(() => bdlt.state.best === 1), 'the best round is kept');
   await zone(...PADS[seq[0]]); await zone(...PADS[Object.keys(PADS).find(k => k !== seq[1])]);
-  ok(await L.evaluate(() => bdlt.state.g.ph === 'lost' && bdlt.state.g.why === 'wrong'), 'a wrong lamp loses'); await page.waitForTimeout(1700); await same(L, A, 'after losing');
+  ok(await L.evaluate(() => bdlt.state.g.ph === 'lost' && bdlt.state.g.why === 'wrong'), 'a wrong lamp loses'); await page.waitForTimeout(1700);
   ok(await L.evaluate(() => getComputedStyle(document.querySelector('.label')).display === 'none'), 'in the game the hands and words are gone');
   await zone(0.5, 0.5); await page.waitForTimeout(600);
-  ok(await L.evaluate(() => !bdlt.state.g && bdlt.state.p === 1), 'a tap in the middle ends the game'); await same(L, A, 'the zones again');
+  ok(await L.evaluate(() => !bdlt.state.g && bdlt.state.p === 1), 'a tap in the middle ends the game');
   ok(await chipWidths(L) === w0, 'every chip kept its width', w0 + ' -> ' + await chipWidths(L));
-  ok(await fits(L) && await fits(A), 'nothing overflows its box');
+  ok(await fits(L), 'nothing overflows its box');
 }
 
 // ---- Slides that run
 at = await goTo('chain of blocks');
 ok(at > 0, 'the slide with the chain figure is found');
-L = await figure(page, '#stepb'); A = await figure(aud, '#stepb');
-ok(!!L && !!A, 'the figure runs in the lecturer view and in the projector window');
-if (L && A) {
+L = await figure(page, '#stepb');
+ok(!!L, 'the figure runs in the presenter');
+if (L) {
   const blocks = fr => fr.evaluate(() => [document.querySelectorAll('#a rect').length, document.querySelectorAll('#b rect').length].join(' and '));
   ok(await blocks(L) === '13 and 1', 'starts with the finished chain on the left and one block on the right', await blocks(L));
   const w0 = await chipWidths(L);
   const press = async sel => { const c = await centre(L, sel); await clickAt(L, c[0], c[1]); };
   await press('#stepb'); await press('#stepb'); await press('#stepb');
-  ok(await L.evaluate(() => bdlt.state.t === 3) && await blocks(L) === '13 and 4', 'one step adds one block on the right only', await blocks(L)); await same(L, A, 'after three steps');
+  ok(await L.evaluate(() => bdlt.state.t === 3) && await blocks(L) === '13 and 4', 'one step adds one block on the right only', await blocks(L));
   await press('#play'); await page.waitForTimeout(1700);
   ok(await L.evaluate(() => bdlt.state.running && bdlt.state.t > 3), 'play runs'); await press('#play');
-  ok(await L.evaluate(() => !bdlt.state.running), 'pause stops'); await same(L, A, 'after play and pause');
+  ok(await L.evaluate(() => !bdlt.state.running), 'pause stops');
   await press('#play'); await page.waitForTimeout(9500);
   ok(await L.evaluate(() => bdlt.state.t === 12 && !bdlt.state.running), 'play stops at the last block');
   ok(await L.evaluate(() => document.querySelector('#a').innerHTML.replace(/ opacity="1"/g, '') === document.querySelector('#b').innerHTML.replace(/ opacity="1"/g, '')), 'at the end both halves show the same picture');
-  await same(L, A, 'at the end');
-  await press('#reset'); ok(await L.evaluate(() => bdlt.state.t === 0) && await blocks(L) === '13 and 1', 'back to the start'); await same(L, A, 'after back to the start');
+ 
+  await press('#reset'); ok(await L.evaluate(() => bdlt.state.t === 0) && await blocks(L) === '13 and 1', 'back to the start');
   ok(await chipWidths(L) === w0, 'every chip kept its width', w0 + ' -> ' + await chipWidths(L));
-  ok(await fits(L) && await fits(A), 'nothing overflows its box');
+  ok(await fits(L), 'nothing overflows its box');
 }
 ok(fromFrames.length === 0, 'the figures load nothing from the network', fromFrames.slice(0, 3).join(' '));
 ok(errors.length === 0, 'no errors in the pages', errors.slice(0, 3).join(' | '));

@@ -1,22 +1,54 @@
 # Changelog
 
-## Unreleased
+## 1.7.0 (20 November 2026)
+
+One view only: the separate views (projector window and lecturer view) are gone, as Claudio
+decided. They were never used, and on other set-ups they showed controls and messages that did
+not apply. To present, mirror the screen.
+
+### Removed
+- Separate views: the toolbar button (same view / separate views), the projector window
+  (`#audience`) with its menu, hint and full-screen button, the "Open the projector window"
+  panel, the "Presenter mode (two screens)" setting, the projector status and button of the
+  overview, and all the messages that kept the two copies in step (page, zoom, ink, laser,
+  media, widget state). An old `#audience` address now opens the normal app.
+- The control name `projector` (`?hide=`, `?show=`, `bdltConfig`): ignored with a note in the
+  console; the packer leaves it out with a note instead of refusing it.
+- Guide deck: the slide "Present with the same view, or with separate views" (S10, ID retired).
+  The presenter's guide has 10 slides, the viewer's 11.
+
+### Kept
+- The laser pointer, Reload and the status row of the overview (elapsed time, clock, slide
+  number) in the presenter edition; the viewer edition is unchanged.
+- The media specification stays compatible (`docs/media-spec.md`, changes marked *1.7*):
+  `bdlt.role` is now always `single`; `sync` is accepted and has no effect; `setState`,
+  `onState`, `seed`, `random` and `now` work as before.
+
+### Fixed
+- A page packed with `--artifact` (as shown in a chat) opened with every hidden panel drawn on
+  the slide: Settings, About, Save, the projector hint, the update bar, the drop zone. The rule
+  that hides them was only in `<head>`, which `--artifact` leaves out; it is now in the page's
+  own stylesheet too. Found by Claudio on 20 November (reported by `bdlt-lib-analytics`).
 
 ### Added
-- Open With: installed as an app from Chrome or Edge on a computer, the presenter and the viewer
-  are offered for PDF files in the Finder (or the Explorer). Each file opens in its own window,
-  and Reload follows changes to it. New `public/manifest.webmanifest` and
+- Open With: installed as an app from Chrome, Edge or Brave on a computer, the presenter and the
+  viewer are offered for PDF files in the Finder (or the Explorer). Each file opens in its own
+  window, and Reload follows changes to it. New `public/manifest.webmanifest` and
   `manifest-viewer.webmanifest`; the deployments point viewer.html to the second.
-- A PDF asked for later now always wins over one still being read (the guide deck no longer
-  replaces a file opened at the start).
 - Embedding interface: a page that shows the app in a frame (BDLT TeX Studio's deck panel, a
   learning platform) drives it with messages instead of patching it: after `hello`, the commands
   `goto`, `next`, `prev`, `first`, `last`, `open` (PDF bytes, optionally keeping slide and ink)
   and `state`; the app reports `page`, `loaded`, `reload` and `error`, to the host only.
-  Described in `docs/embedding.md`; `test/embed-host.html` tries it by hand. Not yet tried in a
-  browser (the scripts parse; no browser could load the app in the session that wrote it).
+  Described in `docs/embedding.md`; `test/embed-host.html` tries it by hand.
+- Browser checks in the repository: `test/browser/checks.js` (both editions, keys, overview,
+  ink, open and close, packed pages, old addresses, every embedding command), as the coordinator
+  decided on 15 November. The guide deck's `check.mjs` now operates its figures in the one view.
+- Guide deck build: `build.sh` links the theme's `bdltplots/` and `widgets/lib/` itself, so it
+  builds from a fresh clone (both links are ignored by git).
 
 ### Changed
+- A PDF asked for later now always wins over one still being read (the guide deck no longer
+  replaces a file opened at the start).
 - Packed pages carry no manifest: they are not installed as an app.
 
 ## 1.6.3 (9 October 2026)

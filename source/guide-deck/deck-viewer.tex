@@ -99,18 +99,6 @@
   \guidewords{\cx+2*\BarTS+1.03}{\ry-0.03}{11.6}{#3}{#4}
   \global\advance\guideitemno by 1 }
 
-% the slide on presenting: two blue columns, \ViewW wide with \ViewG between them, each with its
-% title at the top and numbered steps below.
-% \guideviewcol{column}{Title}: the block and its title; \guideviewstep{column}{row}{icon}{Name}{words}: one step
-\def\ViewW{15.88}\def\ViewG{0.6}
-\newcommand\guideviewcol[2]{%
-  \fill[uzh@blue] (\GX+#1*\ViewW+#1*\ViewG,\GY) rectangle ++(\ViewW,\GH);
-  \node[anchor=north west, text=white, inner sep=0pt] at (\GX+#1*\ViewW+#1*\ViewG+1.2,\GY+1.0) {\bdltfont{28}{100}\bfseries #2};}
-\newcommand\guideviewstep[5]{%
-  \guideglyph[white]{#3}{\GX+#1*\ViewW+#1*\ViewG+1.2}{\GY+3.05+#2*3.75}{2.2}{1.6}
-  \node[anchor=north west, text=white, align=left, inner sep=0pt] at (\GX+#1*\ViewW+#1*\ViewG+4.1,\GY+3.0+#2*3.75)
-    {\parbox{11.0cm}{\raggedright{\bdltfont{20}{100}\bfseries #4\par}\vspace{0.12cm}{\bdltfont{17}{115}#5\par}}};}
-
 \begin{document}
 
 % ---------------------------------------------------------------- cover
@@ -234,23 +222,6 @@
     \baritem{settings}{}{Settings}{\ifguideviewer Colours, Pencil mode, About.\else Colours, slide strip speed and glide, About.\fi}
   \end{bdltdiagram}
 \end{frame}
-
-\ifguideviewer\else
-% ---------------------------------------------------------------- presenting: one screen or two
-% @slide S10
-\begin{frame}{Present with the same view, or with separate views}
-  \begin{bdltdiagram}
-    % left: same view (one screen, mirrored); right: separate views (projector and lecturer)
-    \guideviewcol{0}{Same view}
-    \guideviewstep{0}{0}{mirror}{1. Mirror your screen}{Show it on the projector: everyone sees what you see.}
-    \guideviewstep{0}{1}{hide}{2. Hide the toolbar}{Tap the top centre of the slide; tap there again to bring it back.}
-    \guideviewcol{1}{Separate views}
-    \guideviewstep{1}{0}{split}{1. Two-screens button}{Tap it in the toolbar. It says so if your device cannot open a second window.}
-    \guideviewstep{1}{1}{screen}{2. Projector window}{Open it as a window of its own and move it to the projector\textquotesingle s display.}
-    \guideviewstep{1}{2}{fs}{3. Fill the screen}{Tap the projector window. Your own screen then shows the clock and the slide strip.}
-  \end{bdltdiagram}
-\end{frame}
-\fi
 
 % @slide S13
 \infoframe{Open your own PDF from the toolbar to begin}

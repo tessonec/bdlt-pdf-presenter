@@ -7,3 +7,5 @@ media/*/check/
 *.out
 *.snm
 *.toc
+bdltplots
+media/lib

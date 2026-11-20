@@ -21,12 +21,10 @@ It runs in Safari; use Share › Add to Home Screen to install it as a full-scre
   The toolbar buttons never move: each tool shows its colour as a dot, and a tap on the tool
   that is already selected opens its colours below it.
 - Save writes the ink into a new PDF.
-- Same view / separate views (toolbar button): mirror one screen, or show the slides full
-  screen in a projector window while this window becomes the lecturer view (elapsed time,
-  clock, slide number and a permanent slide strip). The projector follows page, ink, laser
-  and zoom. Works in Safari (not the Home Screen app); on iPad it needs Stage Manager with an
-  external display set to extend (M1 chip or later). Open the projector window by touching
-  and holding its button and choosing Open in New Window.
+- One view: to present, mirror the screen to the projector. The slide overview shows a status
+  row with the elapsed time (tap it to restart), the clock and the slide number. (Separate
+  projector and lecturer views existed until 1.6; they were removed in 1.7.0, see the
+  changelog.)
 - About (in Settings): the icon, the version and build, who made it and what it is built on.
 - Settings (gear icon): pen colours (up to 10 of the 10 UZH colours), highlighter colours
   (the six UZH accents), laser colour (UZH berry or dark green), and slide strip speed and
@@ -41,7 +39,7 @@ slides, playing their videos, animations and widgets, and taking notes on them.
 
 - Kept: Open, turning pages, first and last slide, slide overview, zoom, pen, highlighter,
   eraser, undo, clear, save, full screen, pen and highlighter colours, Pencil mode.
-- Left out: separate views (projector and lecturer), the laser pointer, the Reload button,
+- Left out: the laser pointer, the Reload button,
   the status row of the overview (elapsed time, clock, slide number), and the settings for the
   slide strip and the input log.
 
@@ -155,7 +153,7 @@ network, as the presenter does. The page is about 150 kB plus four thirds of the
 |---|---|
 | `-o page.html` | where to write the page |
 | `--title "Lecture 3"` | the name of the page (default: the file name of the PDF) |
-| `--presenter` | pack the presenter, with projector and lecturer views, in place of the viewer |
+| `--presenter` | pack the presenter edition (laser, Reload, status row) in place of the viewer |
 | `--artifact` | write the page content only, for a page shown in a chat (at most 16 MB) |
 | `--hide open,save` | leave these controls out (names in the next section) |
 | `--show nav,counter` | keep these controls only |
@@ -180,7 +178,6 @@ shortcut does nothing; turning pages with the keys and by tapping always works.
 | `laser` | laser pointer |
 | `save` | Save button, ⌘S |
 | `fullscreen` | Full screen button, F |
-| `projector` | separate views (projector and lecturer) and their settings |
 | `settings` | Settings button (and with it About) |
 | `hide` | the button that hides the toolbar |
 | `toolbar` | the whole toolbar |
@@ -195,14 +192,15 @@ tools/bdlt-pdf-pack.py lecture03.pdf --show nav,counter     in a packed page
 ```
 
 ```html
-<script type="application/json" id="bdltConfig">{"hide": ["open", "projector"]}</script>
+<script type="application/json" id="bdltConfig">{"hide": ["open", "save"]}</script>
 ```
 
 The last one goes into the page itself, anywhere before the presenter's own script; the packer
 writes it for `--hide` and `--show`. `show` leaves the toolbar itself in place: only `hide`
 with `toolbar` removes it. The address can switch off more than the page does; it cannot bring
 back what the page has switched off. A name that does not exist is reported in the browser's
-console and otherwise ignored.
+console and otherwise ignored; `projector` (separate views, removed in 1.7.0) is such a name
+now, and the packer leaves it out with a note.
 
 ## Showing the app inside another page
 
@@ -232,6 +230,8 @@ Other PDF viewers simply show the placeholder image.
 | `public/icon.svg` | Browser tab icon and editable icon source |
 | `public/sample-viewer.pdf` | The guide deck of the viewer edition |
 | `source/guide-deck/` | Source of both guide decks, in LaTeX Beamer on the BDLT26 theme, with two live figures; `./build.sh` there builds them and copies them to `public/` (see its `README.md`) |
+| `test/browser/checks.js` | Browser checks of the app, both editions, packed pages and the embedding interface (below) |
+| `test/embed-host.html` | A page that frames the app and drives it, for trying the embedding interface by hand |
 
 The app loads PDF.js and pdf-lib from cdnjs, so it needs an internet connection when opened.
 
@@ -240,8 +240,18 @@ The app loads PDF.js and pdf-lib from cdnjs, so it needs an internet connection 
   offers to reload when a newer version is online. A splash screen at start and the Settings
   panel show the version: the release number (`APP_RELEASE` in `index.html`, raised by hand)
   and the first four characters of the deployed commit id.
-- Projector window menu: touch the projector screen to show a menu button (top left) with
-  Fill the screen / Exit full screen and Close projector window.
+
+## Tests
+
+```bash
+NODE_PATH=$(npm root -g) node test/browser/checks.js
+```
+
+Runs the app in headless Chromium (Playwright: `npm i -g playwright`, then `npx playwright install
+chromium`), with the network for cdnjs: the presenter and viewer editions, keys, overview, ink,
+open and close, packed pages (also with `--artifact`, inside a page of its own), old addresses
+with `?hide=projector`, and every command of the embedding interface. It writes nothing into the
+repository. The guide decks have their own checks: `source/guide-deck/build.sh check`.
 
 ## Deployment
 

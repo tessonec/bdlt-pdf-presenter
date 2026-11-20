@@ -4,7 +4,7 @@
     bdlt-pdf-pack.py lecture03.pdf                    ->  lecture03.html
     bdlt-pdf-pack.py lecture03.pdf -o view.html --title "Lecture 3"
     bdlt-pdf-pack.py lecture03.pdf --artifact         (page content only, for a page shown in a chat)
-    bdlt-pdf-pack.py lecture03.pdf --presenter        (with projector and lecturer views)
+    bdlt-pdf-pack.py lecture03.pdf --presenter        (the presenter edition: laser, reload, status row)
     bdlt-pdf-pack.py lecture03.pdf --hide open,save   (without these controls)
     bdlt-pdf-pack.py lecture03.pdf --show nav,counter,fullscreen   (with these controls only)
 
@@ -19,6 +19,7 @@ import argparse, base64, html, json, os, re, sys
 
 MARK = re.compile(r'<!-- bdlt:deck\b.*?-->')
 LIMIT = 16 * 1024 * 1024          # a page shown in a chat may not be larger
+RETIRED = {'projector': 'separate views were removed in 1.7.0'}   # names still accepted from old commands
 
 
 def main():
@@ -51,6 +52,10 @@ def main():
         cfg = {}
         for key, val in (('show', a.show), ('hide', a.hide)):
             names = [x.strip().lower() for x in re.split(r'[\s,]+', val or '') if x.strip()]
+            gone = [x for x in names if x in RETIRED]
+            if gone:
+                print('Note: %s no longer exists (%s) and is left out.' % (', '.join(gone), RETIRED[gone[0]]), file=sys.stderr)
+                names = [x for x in names if x not in RETIRED]
             bad = [x for x in names if x not in known]
             if bad:
                 sys.exit('Unknown control: %s. Known: %s.' % (', '.join(bad), ', '.join(known)))

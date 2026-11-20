@@ -21,6 +21,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
+/* Base rules, here and not only in <head>: a page packed with --artifact has no <head>, and without
+   [hidden]{display:none} every hidden panel with its own display would show. */
+*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
 /* Layout: a black projection stage with the slide centred; the chrome floats above it and disappears on demand. */
 :root{
   color-scheme: dark;
@@ -68,7 +71,6 @@ body{background:var(--stage);color:var(--fg);font-family:var(--ui);overflow:hidd
 .media[hidden]{display:block!important;visibility:hidden;pointer-events:none}
 .media video,.media img,.media iframe,.media canvas{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .media iframe{background:transparent}
-.media.proj{pointer-events:none}
 .fbar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:10px;
   background:rgba(23,24,28,.78);color:#eef0f3;font:500 13px/1 var(--ui);opacity:.9}
 .fbar button{width:34px;height:30px;border-radius:7px;color:#eef0f3;display:grid;place-items:center}
@@ -96,15 +98,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .tb:focus-visible,.sw:focus-visible,.btn:focus-visible,.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .tb.dim{opacity:.4}
-/* viewer edition: no projector, laser, reload button, status row (elapsed time, clock, slide number) or fine-tuning settings */
-.lite #bPresent,.lite #presSet,.lite #bReload,.lite [data-tool="laser"],.lite #lect,
+/* viewer edition: no laser, reload button, status row (elapsed time, clock, slide number) or fine-tuning settings */
+.lite #bReload,.lite [data-tool="laser"],.lite #lect,
 .lite #stripSet,.lite #laserSet,.lite #dbgSet{display:none!important}
 /* controls switched off by the page or by the address (CONTROLS in the script) */
 .no-open #bOpen,.no-reload #bReload,.no-nav #bFirst,.no-nav #bPrev,.no-nav #bNext,.no-nav #bLast,.no-counter #counter,
 .no-overview #bGrid,.no-overview .hint,.no-ink [data-tool="pen"],.no-ink [data-tool="highlighter"],.no-ink [data-tool="eraser"],
 .no-ink #bUndo,.no-ink #bClear,.no-ink #pencilSet,.no-ink #penSet,.no-ink #hlSet,.no-laser [data-tool="laser"],.no-laser #laserSet,
-.no-select [data-tool="select"],.no-ink.no-laser.no-select [data-tool="hand"],.no-save #bSave,.no-fullscreen #bFs,.no-projector #bPresent,.no-projector #presSet,
-.no-projector #lect,.no-projector #stripSet,.no-settings #bSettings,.no-hide #bHide,.no-toolbar #bar,.bar .grp.empty{display:none!important}
+.no-select [data-tool="select"],.no-ink.no-laser.no-select [data-tool="hand"],.no-save #bSave,.no-fullscreen #bFs,
+.no-settings #bSettings,.no-hide #bHide,.no-toolbar #bar,.bar .grp.empty{display:none!important}
 .bar .grp.first{border-left:0}
 .tb.live{position:relative}
 .tb.live::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#A4D233;box-shadow:0 0 0 2px var(--chrome)}
@@ -134,7 +136,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 #barTab span{width:120px;height:6px;border-radius:3px;background:rgba(23,24,28,.5);box-shadow:0 0 0 1px rgba(255,255,255,.55);transition:background .15s, height .15s}
 #barTab:hover span,#barTab:focus-visible span{background:var(--accent);height:8px}
 .tabon #barTab{display:flex}
-body.audience #barTab,.no-toolbar #barTab{display:none!important}
+.no-toolbar #barTab{display:none!important}
 
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--chrome);border-top:1px solid var(--line);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
@@ -199,35 +201,15 @@ body.audience #barTab,.no-toolbar #barTab{display:none!important}
 .switch input:checked + span::after{transform:translateX(22px);background:var(--accent-ink)}
 .switch input:disabled + span{opacity:.35}
 .switch input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
-/* lecturer panel: status row above a permanent slide strip */
+#dbg{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:60;margin:0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.72);color:#9dffb0;font:11px/1.45 var(--num);pointer-events:none;white-space:pre;max-width:60vw;overflow:hidden}
+/* status row of the overview: elapsed time, clock, slide number */
 #lect{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:0 16px 10px;font-size:13px;color:var(--muted)}
 #lect .st, #lect button.st{display:inline-flex;align-items:baseline;gap:6px;color:var(--muted);font-size:13px;padding:0}
 #lect b{color:var(--fg);font:600 18px/1 var(--num);font-variant-numeric:tabular-nums}
-#lect .led{width:9px;height:9px;border-radius:50%;background:#7b818c;align-self:center}
-#lect .on .led{background:#A4D233}
-#lect .sp{flex:1}
-#lect .btn{height:34px}
-body.lecturer #sheet{transform:none}
-body.lecturer .grab, body.lecturer .hint{display:none}
-body.lecturer #sheet{padding-top:10px}
-body.lecturer .thumb canvas{height:84px}
-#projPanel .big{display:flex;align-items:center;justify-content:center;height:52px;font-size:16px;text-decoration:none;-webkit-touch-callout:default}
-#projStatus.ok{color:#A4D233}
 .rng{display:grid;grid-template-columns:80px 1fr 48px;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .rng input{width:100%;accent-color:var(--accent)}
 .rng output{font-family:var(--num);color:var(--fg);text-align:right}
 #strip{touch-action:none;scroll-snap-type:none}
-/* audience window */
-body.audience .bar, body.audience .hint, body.audience #sheet{display:none!important}
-body.audience #stage{cursor:none}
-#dbg{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:60;margin:0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.72);color:#9dffb0;font:11px/1.45 var(--num);pointer-events:none;white-space:pre;max-width:60vw;overflow:hidden}
-#audHint{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(8,9,11,.82);text-align:center;padding:24px}
-#audHint .row{justify-content:center}
-#audHint .small{font-size:13px}
-#audBtn{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 14px);z-index:40;width:48px;height:48px;border-radius:50%;
-  background:var(--chrome);border:1px solid var(--line);color:var(--fg);display:grid;place-items:center;transition:opacity .3s;cursor:pointer}
-#audBtn.gone{opacity:0;pointer-events:none}
-#audBtn svg{width:22px;height:22px;fill:currentColor}
 #update{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
   background:var(--chrome);border:1px solid var(--accent);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;width:max-content;max-width:calc(100vw - 32px);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
@@ -243,9 +225,6 @@ body.audience #stage{cursor:none}
 #aboutPanel .fine{font-size:12.5px}
 #aboutPanel a{color:var(--accent)}
 #aboutPanel .row{justify-content:center}
-#audHint div{display:grid;gap:10px;max-width:520px}
-#audHint h2{margin:0;font-size:22px}
-#audHint p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
 /* splash: icon and version, shown briefly at start */
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--stage);transition:opacity .45s}
 #splash.out{opacity:0;pointer-events:none}
@@ -291,7 +270,6 @@ body.audience #stage{cursor:none}
   <div class="grp">
     <button class="tb" id="bSave" title="Save a PDF with your ink (⌘S)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Save</span></button>
     <button class="tb" id="bFs" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button class="tb" id="bPresent" aria-pressed="false" aria-label="Separate views" title="Same view: tap to use separate views (projector and lecturer)"><svg viewBox="0 0 24 24" id="presIcon"></svg></button>
     <button class="tb" id="bSettings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg></button>
     <button class="tb" id="bHide" aria-label="Hide toolbar" title="Hide toolbar (tap the top centre of the slide to bring it back)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
   </div>
@@ -304,7 +282,7 @@ body.audience #stage{cursor:none}
     <img src="icon.png" alt="">
     <h2 id="aboutTitle">BDLT PDF Presenter</h2>
     <p class="ver" id="aboutVer" style="margin:0"></p>
-    <p id="aboutWhat">Shows a PDF as a full-screen slide show, with pen, live media and a projector view.</p>
+    <p id="aboutWhat">Shows a PDF as a full-screen slide show, with pen, highlighter, laser and live media.</p>
     <p class="who"><b>Blockchain &amp; DLT Research Group</b><br>University of Zurich<br>Prof. Claudio J. Tessone</p>
     <p class="who">Designed and built with Claude, by Anthropic.</p>
     <p class="fine">Uses PDF.js (Mozilla, Apache 2.0), pdf-lib (MIT), icons from Tabler Icons (MIT) and the IBM Plex typefaces (OFL). Your PDFs stay on this device: nothing is uploaded.</p>
@@ -316,13 +294,10 @@ body.audience #stage{cursor:none}
 <div id="pop" class="pop" role="menu" aria-label="Colours" hidden></div>
 
 <section id="sheet" aria-label="Slide overview"><div class="grab" id="grab"></div>
-  <div id="lect" hidden>
-    <span class="st" id="projSt"><i class="led"></i><span id="projTxt">Projector off</span></span>
+  <div id="lect">
     <button class="st" id="elapsedBtn" title="Elapsed time. Tap to restart it."><span>Elapsed</span><b id="elT">00:00</b></button>
     <span class="st" id="clockSt"><span>Time</span><b id="clockT">--:--</b></span>
     <span class="st"><span>Slide</span><b id="slideT">– / –</b></span>
-    <span class="sp"></span>
-    <button class="btn" id="bProj">Projector window</button>
   </div>
   <div class="striprow"><button class="edge" id="sFirst" aria-label="First slide" title="First slide"><svg viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button><div id="strip"></div><button class="edge" id="sLast" aria-label="Last slide" title="Last slide"><svg viewBox="0 0 24 24"><path d="M13 6l6 6-6 6M5 6l6 6-6 6"/></svg></button></div></section>
 
@@ -338,10 +313,6 @@ body.audience #stage{cursor:none}
 
 <div id="setPanel" class="panel wide" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
   <h2 id="setTitle">Settings</h2>
-  <section class="set" id="presSet">
-    <div class="set-h"><h3>Presenter mode (two screens)</h3><label class="switch"><input type="checkbox" id="optPresenter" aria-describedby="presNote"><span></span></label></div>
-    <p id="presNote"></p>
-  </section>
   <section class="set" id="pencilSet">
     <div class="set-h"><h3>Pencil mode</h3><label class="switch"><input type="checkbox" id="optPencil" aria-describedby="pencilNote"><span></span></label></div>
     <p id="pencilNote">On: only the Apple Pencil draws, and fingers navigate. It switches on by itself the first time a Pencil touches the screen. Off: the mouse or a finger draws with the selected tool; choose Navigate to turn pages.</p>
@@ -376,28 +347,6 @@ body.audience #stage{cursor:none}
   </div>
 </div>
 
-<div id="projPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="projTitle" hidden>
-  <h2 id="projTitle">Open the projector window</h2>
-  <p>Touch and hold the button below and choose <strong>Open in New Window</strong>. Drag the new window to the external display, then tap it to fill the screen.</p>
-  <a id="projLink" class="btn pri big" href="#audience" target="_blank">Projector window</a>
-  <p id="projStatus">Waiting for the projector window…</p>
-  <div class="row">
-    <button class="btn" id="bProjOff">Turn presenter mode off</button>
-    <button class="btn" id="bProjClose">Close</button>
-  </div>
-</div>
-
-<div id="audHint" hidden><div>
-  <h2>Projector window</h2>
-  <p id="audMsg">Move this window to the external display, then choose Fill the screen.</p>
-  <div class="row">
-    <button class="btn pri" id="audFill">Fill the screen</button>
-    <button class="btn" id="audHide">Hide this message</button>
-    <button class="btn" id="audClose">Close projector window</button>
-  </div>
-  <p class="small">Later, touch the slide to show the menu button in the top-left corner.</p>
-</div></div>
-<button id="audBtn" class="gone" aria-label="Projector window menu" title="Projector window menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
 <div id="update" hidden><span id="updMsg">A newer version is available.</span><button class="btn" id="updLater">Later</button><button class="btn pri" id="updReload">Reload</button></div>
 
 <div id="toast" role="status"></div>
@@ -410,7 +359,7 @@ body.audience #stage{cursor:none}
 <script>
 (() => {
 const $ = s => document.querySelector(s);
-// Viewer edition (for students): the same app without separate views (projector and lecturer).
+// Viewer edition (for students): the same app without the lecturer's tools (laser, reload, status row).
 // It is served as viewer.html, a copy of this file made at deployment; index.html?viewer=1 shows
 // the same thing and is meant for trying it out locally. It keeps opening, navigating, zooming,
 // pen, highlighter, eraser and saving; it leaves out what only a lecturer needs.
@@ -438,7 +387,7 @@ if (LITE) {
 // A control that is off is not drawn and its shortcut does nothing. "show" leaves the toolbar
 // itself alone: only "hide": ["toolbar"] removes it. The address can switch off more than the page
 // does; it cannot bring back what the page has switched off.
-const CONTROLS = ['open', 'reload', 'nav', 'counter', 'overview', 'select', 'ink', 'laser', 'save', 'fullscreen', 'projector', 'settings', 'hide', 'toolbar', 'splash'];
+const CONTROLS = ['open', 'reload', 'nav', 'counter', 'overview', 'select', 'ink', 'laser', 'save', 'fullscreen', 'settings', 'hide', 'toolbar', 'splash'];
 const OFF = (() => {
   const off = new Set();
   const list = v => (Array.isArray(v) ? v : String(v == null ? '' : v).split(/[\s,]+/)).map(x => String(x).trim().toLowerCase()).filter(Boolean);
@@ -463,7 +412,6 @@ const OFF = (() => {
   return off;
 })();
 const shown = name => !OFF.has(name);
-const SOLO = LITE || !shown('projector');   // no separate views (projector and lecturer)
 const stage = $('#stage'), pageEl = $('#page'), pdfc = $('#pdfc'), inkc = $('#inkc'), livec = $('#livec'), textc = $('#textc'), marq = $('#marq');
 const bar = $('#bar'), sheet = $('#sheet'), strip = $('#strip'), counter = $('#counter'), fileIn = $('#file');
 const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -483,7 +431,7 @@ const COLOR_NAMES = Object.fromEntries(UZH);
 const PEN_ALLOWED = UZH.map(c => c[0]), HL_ALLOWED = PEN_ALLOWED.slice(0, 6), MAX_PEN = 10;
 const LASERS = { berry: { hex: '#BF0D3E', name: 'UZH berry' }, green: { hex: '#4E6B12', name: 'Dark green' } };
 const DEFAULTS = { pen: ['#0028A5', '#FC4C02', '#FFC845', '#A4D233', '#000000', '#FFFFFF'],
-  hl: ['#FFC845', '#A4D233', '#4AC9E3', '#FC4C02', '#BF0D3E'], laser: 'berry', presenter: false, pencil: false, stripSpeed: 1.5, stripGlide: 0.6 };
+  hl: ['#FFC845', '#A4D233', '#4AC9E3', '#FC4C02', '#BF0D3E'], laser: 'berry', pencil: false, stripSpeed: 1.5, stripGlide: 0.6 };
 const STORE = LITE ? 'bdlt-pdf-viewer-settings' : 'bdlt-pdf-presenter-settings';   // the two editions keep their settings apart
 const rgbOf = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 // Snap any colour to the closest allowed UZH colour
@@ -501,7 +449,7 @@ function cleanSettings(o) {
   let hl = uniq((Array.isArray(o.hl) ? o.hl : DEFAULTS.hl).map(c => nearest(c, HL_ALLOWED)));
   if (!pen.length) pen = DEFAULTS.pen.slice(); if (!hl.length) hl = DEFAULTS.hl.slice();
   const num = (v, a, b, d) => (typeof v === 'number' && isFinite(v)) ? clamp(v, a, b) : d;
-  return { pen, hl, laser: LASERS[o.laser] ? o.laser : DEFAULTS.laser, presenter: !!o.presenter, pencil: !!o.pencil,
+  return { pen, hl, laser: LASERS[o.laser] ? o.laser : DEFAULTS.laser, pencil: !!o.pencil,
     stripSpeed: num(o.stripSpeed, 0.5, 3, DEFAULTS.stripSpeed), stripGlide: num(o.stripGlide, 0, 1, DEFAULTS.stripGlide) };
 }
 let settings = cleanSettings((() => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } })());
@@ -536,7 +484,7 @@ function layout() {
   Object.assign(pageEl.style, { width: base.w + 'px', height: base.h + 'px', left: base.left + 'px', top: base.top + 'px' });
   textc.style.setProperty('--scale-factor', base.fit);
 }
-function applyView() { pageEl.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.s})`; sendView(); }
+function applyView() { pageEl.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.s})`; }
 function clampView() {
   const W = stage.clientWidth, H = stage.clientHeight, S = base.w * view.s, T = base.h * view.s;
   view.tx = S <= W ? (W - S) / 2 - base.left : clamp(view.tx, W - base.left - S, -base.left);
@@ -564,7 +512,7 @@ function blit(canvas, ps) {
 async function showPage(n) {
   if (!pdfDoc) return;
   n = clamp(n, 1, numPages);
-  const my = ++renderToken; pageNum = n; updateCounter(); markThumbs(); post({ t: 'page', n }); updateLect(true); embedEmit('page');
+  const my = ++renderToken; pageNum = n; updateCounter(); markThumbs(); updateLect(); embedEmit('page');
   const vp = await getVp(n); if (my !== renderToken) return;
   const ps = psFor(vp, 1);
   let c = cache.get(n);
@@ -572,7 +520,6 @@ async function showPage(n) {
   if (my !== renderToken) return;
   curVp = vp; view = { s: 1, tx: 0, ty: 0 }; layout(); applyView(); blit(c.canvas, ps);
   mediaShow(n); syncText();
-  if (AUDIENCE) applyRemoteView();
   prefetch(n);
 }
 async function prefetch(n) {
@@ -628,23 +575,23 @@ function undo() {
   const h = hist.get(pageNum);
   if (!h || !h.length) { toast('Nothing to undo on this slide'); return; }
   const r = redoStack.get(pageNum) || []; r.push(strokes().slice()); redoStack.set(pageNum, r);
-  ink.set(pageNum, h.pop()); redrawInk(); markThumbs(); syncInk();
+  ink.set(pageNum, h.pop()); redrawInk(); markThumbs();
 }
 function redo() {
   const r = redoStack.get(pageNum);
   if (!r || !r.length) { toast('Nothing to redo on this slide'); return; }
   const h = hist.get(pageNum) || []; h.push(strokes().slice()); hist.set(pageNum, h);
-  ink.set(pageNum, r.pop()); redrawInk(); markThumbs(); syncInk();
+  ink.set(pageNum, r.pop()); redrawInk(); markThumbs();
 }
 function clearSlide() {
   if (!strokes().length) { toast('This slide has no ink'); return; }
-  snap(); ink.set(pageNum, []); redrawInk(); markThumbs(); syncInk(); toast('Slide cleared. Undo brings it back.');
+  snap(); ink.set(pageNum, []); redrawInk(); markThumbs(); toast('Slide cleared. Undo brings it back.');
 }
 let erasedSnap = false;
 function eraseAt(x, y) {
   const a = strokes(), r = 10;
   const keep = a.filter(st => !st.pts.some(q => Math.hypot(q[0] - x, q[1] - y) < r + st.w / 2));
-  if (keep.length !== a.length) { if (!erasedSnap) { snap(); erasedSnap = true; } ink.set(pageNum, keep); redrawInk(); markThumbs(); syncInk(); }
+  if (keep.length !== a.length) { if (!erasedSnap) { snap(); erasedSnap = true; } ink.set(pageNum, keep); redrawInk(); markThumbs(); }
 }
 
 // ---------- laser ----------
@@ -766,7 +713,6 @@ document.addEventListener('copy', () => {       // words copied from the slide: 
 });
 function onDown(e) {
   keepAwake();
-  if (AUDIENCE) { flashAudBtn(); return; }
   if (tool === 'select' && e.pointerType === 'mouse') return selectDown(e);   // with a finger or the Pencil the tool navigates, as Navigate does
   // Fingers and the mouse operate media (video controls, sliders); the Pencil always writes
   if (e.pointerType !== 'pen' && inMedia(e)) return;
@@ -783,13 +729,13 @@ function onDown(e) {
     return touchDown(e, true);
   }
   e.preventDefault();
-  if (sheet.classList.contains('open') && !LECTURER()) { closeSheet(); return; }
+  if (sheet.classList.contains('open')) { closeSheet(); return; }
   if (!pdfDoc || !curVp) return;
   penId = e.pointerId; penAt = { x: e.clientX, y: e.clientY }; try { stage.setPointerCapture(e.pointerId); } catch (_) {}
   touches.clear(); g = null; // palm rejection: the pencil wins
   const r = pageEl.getBoundingClientRect(), [x, y] = toPage(e, r);
   if (tool === 'eraser') { erasedSnap = false; cur = { tool }; eraseAt(x, y); return; }
-  if (tool === 'laser') { cur = { tool, id: e.timeStamp }; laser.push({ x, y, t: performance.now(), id: cur.id }); post({ t: 'lz', x, y, id: cur.id }); if (!laserRAF) laserLoop(); return; }
+  if (tool === 'laser') { cur = { tool, id: e.timeStamp }; laser.push({ x, y, t: performance.now(), id: cur.id }); if (!laserRAF) laserLoop(); return; }
   cur = { tool, color: colors[tool], w: WIDTH[tool], pts: [[x, y, pressure(e)]], drawn: 0 };
   drawLive();
 }
@@ -797,9 +743,9 @@ stage.addEventListener('pointermove', e => onMove(e));
 function onMove(e) {
   if (touches.has(e.pointerId)) return touchMove(e);
   // laser with the mouse: follows the pointer without pressing
-  if (e.pointerType === 'mouse' && penId === null && tool === 'laser' && !settings.pencil && !AUDIENCE && curVp && e.buttons === 0 && !inMedia(e)) {
+  if (e.pointerType === 'mouse' && penId === null && tool === 'laser' && !settings.pencil && curVp && e.buttons === 0 && !inMedia(e)) {
     const [x, y] = toPage(e, pageEl.getBoundingClientRect());
-    laser.push({ x, y, t: performance.now(), id: 'hover' }); post({ t: 'lz', x, y, id: 'hover' }); if (!laserRAF) laserLoop();
+    laser.push({ x, y, t: performance.now(), id: 'hover' }); if (!laserRAF) laserLoop();
     return;
   }
   if (e.pointerId !== penId || !cur) return;
@@ -809,19 +755,19 @@ function onMove(e) {
   for (const ev of list) {
     const [x, y] = toPage(ev, r);
     if (cur.tool === 'eraser') eraseAt(x, y);
-    else if (cur.tool === 'laser') { laser.push({ x, y, t: performance.now(), id: cur.id }); post({ t: 'lz', x, y, id: cur.id }); }
+    else if (cur.tool === 'laser') { laser.push({ x, y, t: performance.now(), id: cur.id }); }
     else { const l = cur.pts[cur.pts.length - 1]; if (Math.hypot(x - l[0], y - l[1]) > 0.35) cur.pts.push([x, y, pressure(ev)]); }
   }
   if (cur.tool === 'laser') { if (!laserRAF) laserLoop(); }
   else if (cur.tool !== 'eraser') drawLive();
 }
-function abortStroke() { cur = null; penId = null; clearCanvas(livec); post({ t: 'live', st: null }); }
+function abortStroke() { cur = null; penId = null; clearCanvas(livec); }
 function penEnd(e) {
   if (touches.has(e.pointerId)) return touchUp(e);
   if (e.pointerId !== penId) return;
   penId = null; penLastUp = performance.now();
   if (cur && (cur.tool === 'pen' || cur.tool === 'highlighter')) {
-    dbg(`stroke kept: ${cur.pts.length} points`); delete cur.drawn; snap(); strokes().push(cur); drawStroke(ctxOf(inkc), cur); clearCanvas(livec); markThumbs(); syncInk(); post({ t: 'live', st: null });
+    dbg(`stroke kept: ${cur.pts.length} points`); delete cur.drawn; snap(); strokes().push(cur); drawStroke(ctxOf(inkc), cur); clearCanvas(livec); markThumbs();
   }
   cur = null;
 }
@@ -830,13 +776,12 @@ stage.addEventListener('pointercancel', penEnd);
 
 function drawLive() {
   const ctx = ctxOf(livec);
-  if (cur.tool === 'highlighter') { clearCanvas(livec); drawStroke(ctxOf(livec), cur); sendLive(); return; }
+  if (cur.tool === 'highlighter') { clearCanvas(livec); drawStroke(ctxOf(livec), cur); return; }
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = cur.color; ctx.fillStyle = cur.color;
   const p = cur.pts;
   if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], penW(cur, p[0][2]) / 2, 0, Math.PI * 2); ctx.fill(); }
   for (let i = Math.max(1, cur.drawn); i < p.length; i++) drawSeg(ctx, cur, p[i - 1], p[i]);
   cur.drawn = p.length; ctx.restore();
-  sendLive();
 }
 
 function touchDown(e, joining) {
@@ -894,7 +839,7 @@ function endZoom() {
 }
 function tap(x, y) {
   if (swallowTap) { swallowTap = false; return; }   // this tap closed the colour popover
-  if (sheet.classList.contains('open') && !LECTURER()) { closeSheet(); return; }
+  if (sheet.classList.contains('open')) { closeSheet(); return; }
   const now = performance.now(), dbl = now - lastTap.t < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40;
   lastTap = { t: now, x, y };
   if (view.s > 1.02) { if (dbl) animateTo(1, 0, 0); return; }
@@ -926,7 +871,7 @@ const stylusTouch = e => { for (const t of (e.changedTouches || [])) if (t.touch
 ['touchstart', 'touchmove'].forEach(ev => stage.addEventListener(ev, e => { if (e.cancelable && (!inMedia(e) || stylusTouch(e))) e.preventDefault(); }, { passive: false }));
 
 stage.addEventListener('wheel', e => {
-  if (AUDIENCE || !curVp || inMedia(e)) return;
+  if (!curVp || inMedia(e)) return;
   e.preventDefault();
   const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   if (e.ctrlKey || e.metaKey) {
@@ -944,7 +889,7 @@ stage.addEventListener('wheel', e => {
 let gs0 = 1;
 stage.addEventListener('gesturestart', e => { gs0 = view.s; });
 stage.addEventListener('gesturechange', e => {
-  if (navigator.maxTouchPoints > 1 || AUDIENCE || !curVp) return;
+  if (navigator.maxTouchPoints > 1 || !curVp) return;
   const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   const qx = (mx - base.left - view.tx) / view.s, qy = (my - base.top - view.ty) / view.s;
   view.s = clamp(gs0 * e.scale, 1, 8);
@@ -974,7 +919,7 @@ let popTool = null, swallowTap = false;
 const toolBtn = t => document.querySelector('[data-tool="' + t + '"]');
 const inkOf = t => t === 'laser' ? LASERS[settings.laser].hex : colors[t];
 function choicesFor(t) {
-  if (t === 'laser') return Object.entries(LASERS).map(([key, l]) => ({ hex: l.hex, name: l.name, on: settings.laser === key, pick() { settings.laser = key; saveSettings(); post({ t: 'laserColour', laser: key }); } }));
+  if (t === 'laser') return Object.entries(LASERS).map(([key, l]) => ({ hex: l.hex, name: l.name, on: settings.laser === key, pick() { settings.laser = key; saveSettings(); } }));
   const list = paletteFor(t); if (!list) return null;
   return list.map(c => ({ hex: c, name: COLOR_NAMES[c] || c, on: colors[t] === c, pick() { colors[t] = c; } }));
 }
@@ -1035,7 +980,7 @@ $('#bFs').onclick = toggleFs;
 $('#bSave').onclick = savePdf;
 
 function toggleFs() {
-  if (!shown('fullscreen') && !AUDIENCE) return;
+  if (!shown('fullscreen')) return;
   const d = document, el = d.documentElement;
   const on = d.fullscreenElement || d.webkitFullscreenElement;
   const fail = () => toast('Full screen isn’t available here. On iPad, use Share › Add to Home Screen for a full-screen app.', 4200);
@@ -1057,7 +1002,7 @@ function buildStrip() {
     const b = document.createElement('button');
     b.className = 'thumb'; b.dataset.n = n; b.setAttribute('aria-label', 'Go to slide ' + n);
     b.innerHTML = `<canvas width="16" height="9"></canvas><span class="num">${n}</span><i class="dot"></i>`;
-    b.onclick = () => { if (stripDragged) return; showPage(n); if (!LECTURER()) closeSheet(); };
+    b.onclick = () => { if (stripDragged) return; showPage(n); closeSheet(); };
     strip.appendChild(b); io.observe(b);
   }
   markThumbs();
@@ -1084,8 +1029,8 @@ function markThumbs() {
   });
 }
 function openSheet() {
-  if (!pdfDoc || (!shown('overview') && !LECTURER())) return;
-  sheet.classList.add('open'); markThumbs(); updateLect(false);
+  if (!pdfDoc || !shown('overview')) return;
+  sheet.classList.add('open'); markThumbs(); updateLect();
   const el = strip.querySelector(`[data-n="${pageNum}"]`);
   if (el) strip.scrollLeft = el.offsetLeft - strip.clientWidth / 2 + el.offsetWidth / 2;
 }
@@ -1099,7 +1044,7 @@ function centreThumb(smooth) {
 let sheetG = null;
 sheet.addEventListener('pointerdown', e => { sheetG = { x: e.clientX, y: e.clientY, dir: null }; });
 sheet.addEventListener('pointermove', e => {
-  if (!sheetG || LECTURER()) return;
+  if (!sheetG) return;
   const dx = e.clientX - sheetG.x, dy = e.clientY - sheetG.y;
   if (!sheetG.dir && (stripDragged || Math.hypot(dx, dy) > 10)) sheetG.dir = !stripDragged && dy > 0 && dy > 1.5 * Math.abs(dx) ? 'down' : 'other';
   if (sheetG.dir === 'down' && dy > 50) { closeSheet(); sheetG = null; }
@@ -1112,7 +1057,7 @@ let loadTok = 0;   // a PDF asked for later wins over one still being read
 async function loadBytes(bytes, name, opts = {}) {
   const tok = ++loadTok;
   try {
-    if (!AUDIENCE && !opts.quiet) toast('Opening ' + name + '…', 1500);
+    if (!opts.quiet) toast('Opening ' + name + '…', 1500);
     const doc = await pdfjsLib.getDocument({ data: bytes.slice(), verbosity: opts.quiet ? 0 : 1 }).promise;
     if (tok !== loadTok) { doc.destroy(); return false; }
     if (pdfDoc) pdfDoc.destroy();
@@ -1121,7 +1066,7 @@ async function loadBytes(bytes, name, opts = {}) {
     mediaReset();
     if (opts.ink) { ink = new Map(opts.ink); savedSig = keepSig; }
     buildStrip(); await showPage(opts.page || 1);
-    sendDoc(); embedEmit('loaded');
+    embedEmit('loaded');
     return true;
   } catch (err) { if (!opts.quiet) { console.error(err); toast('This file could not be opened as a PDF.'); } return false; }
 }
@@ -1173,7 +1118,7 @@ function lockKeys() {
   if (document.fullscreenElement) kb.lock(['KeyW']).catch(() => {}); else try { kb.unlock(); } catch (e) {}
 }
 document.addEventListener('fullscreenchange', lockKeys);
-window.addEventListener('beforeunload', e => { if (!AUDIENCE && unsaved()) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
 fileIn.onchange = async () => {
   const f = fileIn.files[0]; if (!f) return;
   await openLocal(f, null); fileIn.value = '';
@@ -1230,7 +1175,6 @@ if (inFrame) {
 }
 window.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input')) return;
-  if (AUDIENCE) { if (e.key === 'f') toggleFs(); return; }
   const k = e.key;
   if (e.metaKey || e.ctrlKey) {
     // the usual desktop shortcuts; anything else with Cmd/Ctrl is left to the browser
@@ -1256,7 +1200,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'f') toggleFs();
   else if (k === 't') toggleBar();
   else if (k === 'g') sheet.classList.contains('open') ? closeSheet() : openSheet();
-  else if (k === 'Escape') { if (closePop()) return; if (tool !== 'hand' && !settings.pencil && $('#setPanel').hidden && $('#savePanel').hidden && $('#projPanel').hidden && $('#aboutPanel').hidden) setTool('hand'); if (!LECTURER()) closeSheet(); $('#savePanel').hidden = true; $('#setPanel').hidden = true; $('#projPanel').hidden = true; $('#aboutPanel').hidden = true; }
+  else if (k === 'Escape') { if (closePop()) return; if (tool !== 'hand' && !settings.pencil && $('#setPanel').hidden && $('#savePanel').hidden && $('#aboutPanel').hidden) setTool('hand'); closeSheet(); $('#savePanel').hidden = true; $('#setPanel').hidden = true; $('#aboutPanel').hidden = true; }
 });
 
 // ---------- saving ----------
@@ -1416,7 +1360,6 @@ const mediaLayer = $('#media');
 const mediaPool = new Map();      // key -> { key, spec, el, page, rect, api }
 const markerCache = new Map();    // page -> [spec]
 let attachP = null, mediaPage = 0, mediaDocToken = 0;
-const pendingMedia = new Map();   // projector: messages that arrived before the element existed
 const inMedia = e => !!(e.target && e.target.closest && e.target.closest('.media'));
 const MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac',
   wav: 'audio/wav', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', apng: 'image/apng',
@@ -1426,7 +1369,7 @@ const mimeOf = n => MIME[(n.split('.').pop() || '').toLowerCase()] || 'applicati
 function mediaReset() {
   mediaDocToken++;
   for (const m of mediaPool.values()) destroyMedia(m);
-  mediaPool.clear(); markerCache.clear(); pendingMedia.clear(); attachP = null; mediaPage = 0;
+  mediaPool.clear(); markerCache.clear(); attachP = null; mediaPage = 0;
   mediaLayer.innerHTML = '';
 }
 function destroyMedia(m) {
@@ -1506,7 +1449,7 @@ async function mediaShow(n) {
 }
 function createMedia(spec) {
   const el = document.createElement('div');
-  el.className = 'media' + (AUDIENCE ? ' proj' : ''); el.hidden = true;
+  el.className = 'media'; el.hidden = true;
   if (spec.bg && spec.bg !== 'none') el.style.background = spec.bg;
   if (spec.title) el.title = spec.title;
   mediaLayer.appendChild(el);
@@ -1515,16 +1458,13 @@ function createMedia(spec) {
   const make = { video: makeVideo, audio: makeVideo, image: makeImage, frames: makeFrames, widget: makeWidget }[spec.type];
   if (!make) { el.remove(); mediaPool.delete(spec.key); return null; }
   try { m.api = make(m); } catch (e) { console.warn('media', e); }
-  const pend = pendingMedia.get(spec.key); if (pend && m.api && m.api.remote) { pendingMedia.delete(spec.key); pend.forEach(msg => m.api.remote(msg)); }
   return m;
 }
 function mediaError(m, msg) {
   m.el.innerHTML = ''; m.el.style.pointerEvents = 'none'; console.warn('BDLT media:', msg);
-  if (!AUDIENCE) toast(msg, 4000);
+  toast(msg, 4000);
 }
 const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>';
-// remote = messages from the lecturer, applied in the projector window
-function mpost(m, msg) { if (!AUDIENCE) post(Object.assign({ t: 'media', key: m.key }, msg)); }
 
 // ---------- video and audio ----------
 function makeVideo(m) {
@@ -1534,11 +1474,11 @@ function makeVideo(m) {
   v.style.objectFit = o.fit || 'contain';
   const start = +o.start || 0, end = o.end !== undefined ? +o.end : null, loop = flag(o, 'loop', false);
   v.loop = loop && end === null; v.defaultPlaybackRate = v.playbackRate = +o.rate || 1;   // loading a source resets playbackRate to the default
-  v.muted = AUDIENCE || flag(o, 'muted', false);
+  v.muted = flag(o, 'muted', false);
   // Video gets our own slim bar: Safari on the iPad draws its native controls as a grey layer over
   // the whole picture. Audio keeps the native player, since its box is the player.
-  const wantBar = !AUDIENCE && !isAudio && flag(o, 'controls', true);
-  v.controls = isAudio && !AUDIENCE && flag(o, 'controls', true);
+  const wantBar = !isAudio && flag(o, 'controls', true);
+  v.controls = isAudio && flag(o, 'controls', true);
   m.el.appendChild(v);
   let ready = false, wantPlay = false, cover = null;
   let dead = false;
@@ -1549,7 +1489,7 @@ function makeVideo(m) {
     if (end !== null && v.currentTime >= end) { if (loop) v.currentTime = start; else { v.pause(); v.currentTime = end; } }
   });
   function showCover() {
-    if (cover || AUDIENCE) return;
+    if (cover) return;
     cover = document.createElement('button'); cover.className = 'mplay'; cover.setAttribute('aria-label', 'Play');
     cover.innerHTML = '<span>' + ICON_PLAY + '</span>';
     cover.onclick = () => { cover.remove(); cover = null; v.play().catch(() => {}); };
@@ -1557,7 +1497,7 @@ function makeVideo(m) {
   }
   function tryPlay() { const p = v.play(); if (p && p.catch) p.catch(() => { if (!v.muted) showCover(); }); }
   v.addEventListener('play', () => { if (cover) { cover.remove(); cover = null; } });
-  if (!AUDIENCE && !isAudio) {
+  if (!isAudio) {
     // a tap or click on the picture plays and pauses
     const toggle = () => { if (v.paused) tryPlay(); else v.pause(); };
     m.el.addEventListener('click', e => { if (e.target === v) toggle(); });
@@ -1585,24 +1525,10 @@ function makeVideo(m) {
       m.el.addEventListener('pointerdown', wake); bar.addEventListener('input', wake); v.addEventListener('play', wake); v.addEventListener('pause', wake);
     }
   }
-  // lecturer -> projector
-  const send = a => mpost(m, { a, time: v.currentTime, rate: v.playbackRate });
-  if (!AUDIENCE) {
-    ['play', 'pause', 'seeked', 'ratechange'].forEach(ev => v.addEventListener(ev, () => send(ev)));
-    m.sync = setInterval(() => { if (!v.paused && !m.el.hidden) send('sync'); }, 2000);
-  }
   return {
-    show() { if (flag(o, 'autoplay', false) && !AUDIENCE) { wantPlay = true; if (ready) tryPlay(); } else if (!AUDIENCE && !isAudio && v.paused && v.currentTime <= start + 0.05) showCover(); },
+    show() { if (flag(o, 'autoplay', false)) { wantPlay = true; if (ready) tryPlay(); } else if (!isAudio && v.paused && v.currentTime <= start + 0.05) showCover(); },
     hide() { wantPlay = false; v.pause(); },
-    destroy() { dead = true; clearInterval(m.sync); v.pause(); v.removeAttribute('src'); v.load(); },
-    remote(msg) {
-      if (!ready && msg.a !== 'pause') { v.addEventListener('loadedmetadata', () => this.remote(msg), { once: true }); return; }
-      if (msg.rate) v.playbackRate = msg.rate;
-      if (Math.abs(v.currentTime - msg.time) > (msg.a === 'sync' ? 0.35 : 0.05)) v.currentTime = msg.time;
-      if (msg.a === 'play' || (msg.a === 'sync' && v.paused)) v.play().catch(() => {});
-      if (msg.a === 'pause') v.pause();
-    },
-    snapshot() { return ready ? { a: v.paused ? 'pause' : 'play', time: v.currentTime, rate: v.playbackRate } : null; }
+    destroy() { dead = true; v.pause(); v.removeAttribute('src'); v.load(); }
   };
 }
 
@@ -1619,7 +1545,7 @@ function makeImage(m) {
 function sprintfInt(pat, n) { return pat.replace(/%(0?)(\d*)d/, (_, z, w) => { const s = String(n); return z ? s.padStart(+w || 0, '0') : s.padStart(+w || 0, ' '); }); }
 function makeFrames(m) {
   const o = m.spec, first = parseInt(o.first || '0', 10), last = parseInt(o.last, 10), fps = Math.max(0.05, +o.fps || 1);
-  const loop = flag(o, 'loop', false), pal = flag(o, 'palindrome', false), controls = !AUDIENCE && flag(o, 'controls', true);
+  const loop = flag(o, 'loop', false), pal = flag(o, 'palindrome', false), controls = flag(o, 'controls', true);
   if (!(last >= first)) { mediaError(m, 'Frame animation: missing or invalid “last”.'); return {}; }
   const img = new Image(); img.style.objectFit = o.fit || 'contain'; img.draggable = false; m.el.appendChild(img);
   const urls = []; let i = 0, dir = 1, timer = 0, playing = false, loaded = false;
@@ -1651,7 +1577,7 @@ function makeFrames(m) {
     if (loaded && urls[i]) img.src = urls[i];
     if (slider) { slider.value = i; outp.textContent = `${i + 1}/${count}`; pbtn.innerHTML = playing ? '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; }
   }
-  function go(k, quiet) { i = Math.max(0, Math.min(count - 1, k)); render(); if (!quiet) mpost(m, { i, playing }); }
+  function go(k) { i = Math.max(0, Math.min(count - 1, k)); render(); }
   function tick() {
     let k = i + dir;
     if (k > count - 1) { if (pal) { dir = -1; k = i - 1; } else if (loop) k = 0; else { setPlaying(false); return; } }
@@ -1659,13 +1585,11 @@ function makeFrames(m) {
     i = Math.max(0, Math.min(count - 1, k)); render();
   }
   function startTimer() { clearInterval(timer); if (playing && loaded) timer = setInterval(tick, 1000 / fps); }
-  function setPlaying(p, quiet) { playing = p; if (m.wakeBar) m.wakeBar(); if (p && !loop && !pal && i >= count - 1) i = 0; startTimer(); if (!p) clearInterval(timer); render(); if (!quiet) mpost(m, { i, playing }); }
+  function setPlaying(p) { playing = p; if (m.wakeBar) m.wakeBar(); if (p && !loop && !pal && i >= count - 1) i = 0; startTimer(); if (!p) clearInterval(timer); render(); }
   return {
-    show() { if (flag(o, 'autoplay', false) && !AUDIENCE) setPlaying(true); },
-    hide() { if (!AUDIENCE) setPlaying(false); else { clearInterval(timer); } },
-    destroy() { clearInterval(timer); },
-    remote(msg) { go(msg.i, true); setPlaying(!!msg.playing, true); },
-    snapshot() { return { i, playing }; }
+    show() { if (flag(o, 'autoplay', false)) setPlaying(true); },
+    hide() { setPlaying(false); },
+    destroy() { clearInterval(timer); }
   };
 }
 
@@ -1674,7 +1598,7 @@ function seedOf(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(
 const widgetFrames = new Map();   // contentWindow -> media
 function helperScript(m) {
   const params = {}; for (const [k, v] of Object.entries(m.spec)) if (k.startsWith('x-')) params[k.slice(2)] = v;
-  const role = AUDIENCE ? 'projector' : (LECTURER() ? 'lecturer' : 'single');
+  const role = 'single';   // one view since 1.7.0; the spec keeps the field
   const cfg = JSON.stringify({ role, params, seed: seedOf(m.key + '|' + fileName) });
   return `<script>(function(){var C=${cfg.replace(/</g, '\\u003c')};var fs=[],sh=[],hd=[],aw={},n=0,t0=performance.now(),off=0,s=C.seed;
 var P=function(m){parent.postMessage(Object.assign({__bdlt:1},m),'*')};
@@ -1706,7 +1630,7 @@ function makeWidget(m) {
   const scale = +o.scale || 1;
   if (scale !== 1) Object.assign(f.style, { width: 100 / scale + '%', height: 100 / scale + '%', transform: `scale(${scale})`, transformOrigin: '0 0' });
   m.el.appendChild(f);
-  let html = null, shown = false, state = null, remoteState = null;
+  let html = null, shown = false;
   const design = +o.design || 0;   // layout width in CSS px the widget was designed (and its poster taken) at
   (async () => {
     const fb = await fileBytes(o.src);
@@ -1716,7 +1640,6 @@ function makeWidget(m) {
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, h => h + helper) : helper + html;
     f.addEventListener('load', () => {
       widgetFrames.set(f.contentWindow, m);
-      if (remoteState) f.contentWindow.postMessage({ __bdlt: 1, t: 'state', s: remoteState }, '*');
       if (shown) f.contentWindow.postMessage({ __bdlt: 1, t: 'show' }, '*');
     }, { once: true });
     // Register before the document is assigned: the widget's scripts run before `load`, and
@@ -1726,8 +1649,7 @@ function makeWidget(m) {
   })().catch(e => mediaError(m, 'This slide’s widget could not be loaded. ' + e.message));
   const send = msg => { try { f.contentWindow && f.contentWindow.postMessage(Object.assign({ __bdlt: 1 }, msg), '*'); } catch (e) {} };
   m.fromWidget = async msg => {
-    if (msg.t === 'state') { state = msg.s; if (o.sync !== 'none') mpost(m, { s: msg.s }); }
-    else if (msg.t === 'clock') mpost(m, { ms: msg.ms });
+    if (msg.t === 'state' || msg.t === 'clock') return;   // shared with other copies of the slide before 1.7.0; one view now
     else if (msg.t === 'pen') penFromWidget(f, msg);
     else if (msg.t === 'asset') {
       const allowed = (o.assets || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -1740,8 +1662,6 @@ function makeWidget(m) {
     show() { shown = true; send({ t: 'show' }); },
     hide() { shown = false; send({ t: 'hide' }); },
     destroy() { widgetFrames.delete(f.contentWindow); f.srcdoc = ''; },
-    remote(msg) { if (msg.s !== undefined) { state = remoteState = msg.s; send({ t: 'state', s: msg.s }); } if (msg.ms !== undefined) send({ t: 'clock', ms: msg.ms }); },
-    snapshot() { return state && o.sync !== 'none' ? { s: state } : null; },
     resized() {
       // design=<px>: lay the widget out at that width and scale it to the rectangle, so it looks
       // like its poster on every screen
@@ -1808,14 +1728,9 @@ function penFromWidget(f, msg) {
     timeStamp: performance.now(), target: stage, preventDefault() {} };
   if (msg.type === 'pointerdown') onDown(ev); else if (msg.type === 'pointermove') onMove(ev); else penEnd(ev);
 }
-function mediaRemote(msg) {
-  const m = mediaPool.get(msg.key);
-  if (m && m.api && m.api.remote) m.api.remote(msg);
-  else { const l = pendingMedia.get(msg.key) || []; l.push(msg); pendingMedia.set(msg.key, l.slice(-20)); }
-}
 
 // ---------- update check: GitLab stamps the build into APP_VERSION and version.json ----------
-const APP_RELEASE = '1.6.3';            // raise by hand for notable releases
+const APP_RELEASE = '1.7.0';            // raise by hand for notable releases
 const APP_VERSION = '__BUILD__';      // replaced by GitLab with the commit id on every deployment
 const STAMPED = !APP_VERSION.startsWith('__');
 const BUILD4 = STAMPED ? APP_VERSION.slice(0, 4) : 'dev';
@@ -1823,7 +1738,7 @@ const VERSION_TEXT = STAMPED ? `Version ${APP_RELEASE} · ${BUILD4}` : EMBED ? `
 // Splash: confirms at a glance which version is running
 (function splash() {
   const el = $('#splash');
-  if (!shown('splash') || (!SOLO && location.hash === '#audience')) { el.remove(); return; }
+  if (!shown('splash')) { el.remove(); return; }
   $('#splashVer').innerHTML = STAMPED ? `Version ${APP_RELEASE} · <b>${BUILD4}</b>` : VERSION_TEXT;
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
   el.addEventListener('pointerdown', close); setTimeout(close, 1800);
@@ -1836,11 +1751,6 @@ async function checkUpdate() {
     if (!r.ok) return;
     const v = (await r.json()).version;
     if (!v || v === APP_VERSION) return;
-    if (AUDIENCE) {   // the presenter window sends everything again after the reload; reload at most once per version
-      let done = null; try { done = sessionStorage.getItem('bdlt-reloaded'); sessionStorage.setItem('bdlt-reloaded', v); } catch (e) {}
-      if (done !== v) location.reload();
-      return;
-    }
     if (updDismissed) return;
     const inked = [...ink.values()].some(l => l.length);
     $('#updMsg').textContent = inked ? 'A newer version is available. Save your ink first: reloading clears it.' : 'A newer version of ' + APP_NAME + ' is available.';
@@ -1853,15 +1763,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(checkUpdate, 30 * 60 * 1000);
 
 // ---------- settings panel ----------
-const setPanel = $('#setPanel'), optPres = $('#optPresenter'), presNote = $('#presNote');
-const PRES_INFO = 'Shows the slides full screen in a separate projector window, while this window becomes your lecturer view with the clock and the slide strip. On iPad it needs Stage Manager with an external display set to extend (M1 chip or later).';
-function presenterBlocker() {
-  if (!chan) return 'Not available: this browser cannot link two windows.';
-  if (inFrame) return 'Not available in this preview. Open BDLT PDF Presenter from its own web address.';
-  if (Math.min(screen.width, screen.height) < 600) return 'Not available: presenter mode needs an iPad or a computer.';
-  if (STANDALONE) return 'Not available in the Home Screen app, which cannot open a second window. Open the same address in Safari to use presenter mode.';
-  return '';
-}
+const setPanel = $('#setPanel');
 function pickBtn(hex, name, pressed, order) {
   const b = document.createElement('button');
   b.className = 'pk'; b.style.background = hex; b.title = name;
@@ -1871,15 +1773,11 @@ function pickBtn(hex, name, pressed, order) {
   return b;
 }
 function renderSettings() {
-  const block = presenterBlocker();
-  optPres.disabled = !!block; optPres.checked = !block && settings.presenter;
-  presNote.textContent = block || (settings.presenter && connected() ? 'Projector window connected.' : PRES_INFO);
   $('#verLbl').textContent = VERSION_TEXT;
   $('#optPencil').checked = settings.pencil;
   const sp = $('#optSpeed'), gl = $('#optGlide');
   sp.value = settings.stripSpeed; gl.value = settings.stripGlide;
   $('#outSpeed').textContent = settings.stripSpeed.toFixed(2).replace(/0$/, '') + '×'; $('#outGlide').textContent = Math.round(settings.stripGlide * 100) + '%';
-  presNote.classList.toggle('warn', false);
   const pp = $('#pickPen'); pp.innerHTML = '';
   for (const [hex, name] of UZH) {
     const i = settings.pen.indexOf(hex), b = pickBtn(hex, name, i >= 0, i >= 0 ? i + 1 : 0);
@@ -1910,7 +1808,7 @@ function renderSettings() {
     pl.appendChild(b);
   }
 }
-function settingsChanged() { saveSettings(); syncColours(); renderSettings(); updatePresenterUi(); post({ t: 'laserColour', laser: settings.laser }); }
+function settingsChanged() { saveSettings(); syncColours(); renderSettings(); }
 $('#bSettings').onclick = () => { renderSettings(); setPanel.hidden = false; };
 $('#bSetDone').onclick = () => { setPanel.hidden = true; };
 // About: the icon, the version, who made it and what it is built on
@@ -1920,123 +1818,23 @@ $('#bAbout').onclick = () => {
   setPanel.hidden = true; $('#aboutPanel').hidden = false;
 };
 $('#bAboutClose').onclick = () => { $('#aboutPanel').hidden = true; };
-$('#bSetReset').onclick = () => { const p = settings.presenter, pc = settings.pencil; /* keep presenter and Pencil state */ settings = cleanSettings(DEFAULTS); settings.presenter = p; settings.pencil = pc; colors.pen = settings.pen[0]; colors.highlighter = settings.hl[0]; settingsChanged(); };
+$('#bSetReset').onclick = () => { const pc = settings.pencil; /* keep the Pencil state */ settings = cleanSettings(DEFAULTS); settings.pencil = pc; colors.pen = settings.pen[0]; colors.highlighter = settings.hl[0]; settingsChanged(); };
 $('#optPencil').onchange = e => { settings.pencil = e.target.checked; saveSettings(); setTool(settings.pencil ? (tool === 'hand' ? 'pen' : tool) : 'hand'); };
 $('#optDbg').onchange = e => { dbgOn = e.target.checked; if (!dbgOn) { const el = document.getElementById('dbg'); if (el) el.remove(); dbgLines.length = 0; } };
 $('#optSpeed').oninput = e => { settings.stripSpeed = +e.target.value; saveSettings(); renderSettings(); };
 $('#optGlide').oninput = e => { settings.stripGlide = +e.target.value; saveSettings(); renderSettings(); };
-optPres.onchange = () => {
-  if (optPres.checked) { setPanel.hidden = true; setPresenter(true); }
-  else { setPresenter(false); renderSettings(); }
-};
 
-// ---------- presenter mode: a second window for the projector, kept in sync on this device ----------
-const AUDIENCE = !SOLO && location.hash === '#audience';
-const STANDALONE = navigator.standalone === true || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
-const chan = (!SOLO && 'BroadcastChannel' in window) ? new BroadcastChannel('bdlt-pdf-presenter') : null;
-let lastPing = 0, audWin = null, timerStart = 0, viewRAF = 0, liveRAF = 0, remoteView = null;
-const connected = () => performance.now() - lastPing < 5000;
-// Messages go out whenever presenter mode is on; the projector window may be briefly throttled while Safari moves it.
-function post(m) { if (chan && !AUDIENCE && settings.presenter) { try { chan.postMessage(m); } catch (e) {} } }
-const inkEntries = () => [...ink.entries()].map(([n, l]) => [n, l.map(st => ({ tool: st.tool, color: st.color, w: st.w, pts: st.pts }))]);
-function syncInk() { post({ t: 'ink', n: pageNum, strokes: (ink.get(pageNum) || []).map(st => ({ tool: st.tool, color: st.color, w: st.w, pts: st.pts })) }); }
-function sendLive() {
-  if (AUDIENCE || liveRAF) return;
-  liveRAF = requestAnimationFrame(() => { liveRAF = 0; if (cur && cur.pts) post({ t: 'live', st: { tool: cur.tool, color: cur.color, w: cur.w, pts: cur.pts } }); });
-}
-function sendView() {
-  if (AUDIENCE || viewRAF || !curVp) return;
-  viewRAF = requestAnimationFrame(() => {
-    viewRAF = 0;
-    const W = stage.clientWidth, H = stage.clientHeight;
-    post({ t: 'view', n: pageNum, s: view.s, ux: (W / 2 - base.left - view.tx) / (view.s * base.fit), uy: (H / 2 - base.top - view.ty) / (view.s * base.fit) });
-  });
-}
-function sendDoc() {
-  if (AUDIENCE || !pdfBytes) return;
-  const media = [];
-  for (const m of mediaPool.values()) { try { const sn = m.api && m.api.snapshot && m.api.snapshot(); if (sn) media.push(Object.assign({ t: 'media', key: m.key }, sn)); } catch (e) {} }
-  post({ t: 'doc', bytes: pdfBytes, name: fileName, page: pageNum, ink: inkEntries(), laser: settings.laser, media });
-  sendView();
-}
-const TOUCH = navigator.maxTouchPoints > 1;
-const audienceUrl = () => location.href.split('#')[0] + '#audience';
-// On iPad, a real second window comes from "Open in New Window" on a link; on a computer, a pop-up window works.
-function showProjector() {
-  if (TOUCH) {
-    $('#projLink').href = audienceUrl();
-    $('#projPanel').hidden = false; updateProjPanel();
-    return;
-  }
-  let w = null;
-  try { w = window.open(audienceUrl(), 'bdlt-audience', 'popup,width=1280,height=720'); } catch (e) {}
-  if (!w) { toast('The projector window was blocked. Allow pop-ups for this site and try again.', 5000); return; }
-  audWin = w; toast('Move the projector window to the second display, then click it to fill the screen.', 5000);
-}
-function updateProjPanel() {
-  const st = $('#projStatus'), c = connected();
-  st.textContent = c ? 'Projector window connected. Drag it to the external display and tap it to fill the screen.' : 'Waiting for the projector window…';
-  st.classList.toggle('ok', c);
-}
-$('#projLink').addEventListener('click', () => { $('#projLink').href = audienceUrl(); });
-$('#bProjClose').onclick = () => { $('#projPanel').hidden = true; };
-$('#bProjOff').onclick = () => setPresenter(false);
-const LECTURER = () => !AUDIENCE && settings.presenter;
-let lectRO = null;
-function updatePresenterUi() {
-  const on = LECTURER();
-  document.body.classList.toggle('lecturer', on);
-  const bp = $('#bPresent');
-  bp.setAttribute('aria-pressed', String(on)); $('#presIcon').innerHTML = on ? ICON_SPLIT : ICON_SAME;
-  bp.title = on ? 'Separate views: tap to go back to the same view on both screens' : 'Same view: tap to use separate views (projector and lecturer)';
-  bp.setAttribute('aria-label', on ? 'Separate views (on)' : 'Separate views (off)');
-  bp.classList.toggle('dim', !!presenterBlocker());
-  $('#lect').hidden = false;
-  $('#projSt').hidden = !on; $('#bProj').hidden = !on;
-  if (on) { markThumbs(); updateLect(false); }
-  fitStage();
-}
-// The lecturer panel sits below the slide; the slide area shrinks to make room for it.
-function fitStage() {
-  const want = LECTURER() ? sheet.offsetHeight + 'px' : '';
-  if (stage.style.bottom !== want) {
-    stage.style.bottom = want; cache.clear();
-    if (pdfDoc) showPage(pageNum);
-  }
-}
-if ('ResizeObserver' in window) { lectRO = new ResizeObserver(() => { if (LECTURER()) fitStage(); }); lectRO.observe(sheet); }
+// ---------- status row of the overview: elapsed time, clock, slide number ----------
+let timerStart = 0;
 function fmt(ms) { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(s).padStart(2, '0'); }
-// Status row (elapsed time, clock, slide number) shows with the slide strip in both views;
-// the projector status and button only in separate views.
-function updateLect(pageChanged) {
-  if (AUDIENCE) return;
-  const c = connected();
-  $('#projSt').classList.toggle('on', c);
-  $('#projTxt').textContent = c ? 'Projector on' : 'Projector off';
-  if (!timerStart && (c || !LECTURER())) timerStart = performance.now();
-  $('#elT').textContent = timerStart ? fmt(performance.now() - timerStart) : '00:00';
+function updateLect() {
+  if (!timerStart) timerStart = performance.now();
+  $('#elT').textContent = fmt(performance.now() - timerStart);
   $('#clockT').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   $('#slideT').textContent = numPages ? `${pageNum} / ${numPages}` : '– / –';
-  if (pageChanged && LECTURER()) centreThumb(true);
-  if (!$('#projPanel').hidden) updateProjPanel();
 }
-setInterval(() => updateLect(false), 1000);
-$('#elapsedBtn').onclick = () => { timerStart = performance.now(); updateLect(false); toast('Timer restarted', 1500); };
-$('#bProj').onclick = showProjector;
-// Toolbar toggle: same view (one screen, mirrored) or separate views (projector + lecturer)
-const ICON_SAME = '<path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10"/><path d="M7 20h10"/><path d="M12 16v4"/>';
-const ICON_SPLIT = '<rect x="2" y="6" width="11" height="8" rx="1"/><rect x="11" y="3" width="11" height="8" rx="1"/><path d="M5 19h6M8 14v5M14 11v4h5"/>';
-function setPresenter(on) {
-  if (on) {
-    const block = presenterBlocker();
-    if (block) { toast(block, 5000); return; }
-    settings.presenter = true; saveSettings(); updatePresenterUi(); showProjector();
-  } else {
-    post({ t: 'close' }); settings.presenter = false; saveSettings(); lastPing = 0; $('#projPanel').hidden = true; updatePresenterUi();
-    toast('Same view: mirror this screen to the projector', 2500);
-  }
-}
-$('#bPresent').onclick = () => setPresenter(!settings.presenter);
+setInterval(updateLect, 1000);
+$('#elapsedBtn').onclick = () => { timerStart = performance.now(); updateLect(); toast('Timer restarted', 1500); };
 
 // ---------- slide strip: drag with adjustable speed and glide ----------
 let sd = null, glideRAF = 0, stripDragged = false;
@@ -2072,75 +1870,10 @@ function stripUp(e) {
 strip.addEventListener('pointerup', stripUp);
 strip.addEventListener('pointercancel', stripUp);
 
-// audience side
-const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-function syncFillBtn() { $('#audFill').textContent = isFs() ? 'Exit full screen' : 'Fill the screen'; }
-function showAudHint(msg) { if (msg) $('#audMsg').textContent = msg; syncFillBtn(); $('#audHint').hidden = false; $('#audBtn').classList.add('gone'); }
-// The menu button appears when the slide is touched, then fades so the audience does not see it
-let audBtnT = 0;
-function flashAudBtn() { if (!$('#audHint').hidden) return; const b = $('#audBtn'); b.classList.remove('gone'); clearTimeout(audBtnT); audBtnT = setTimeout(() => b.classList.add('gone'), 4000); }
-$('#audBtn').onclick = () => showAudHint();
-$('#audHide').onclick = () => { $('#audHint').hidden = true; flashAudBtn(); };
-$('#audFill').onclick = () => {
-  const d = document, el = d.documentElement;
-  try {
-    if (isFs()) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
-    else { const req = el.requestFullscreen || el.webkitRequestFullscreen; if (!req) { $('#audMsg').textContent = 'Safari does not offer full screen here. Make the window as large as possible on the external display instead.'; return; } const r = req.call(el); if (r && r.catch) r.catch(() => {}); }
-  } catch (e) {}
-  $('#audHint').hidden = true; setTimeout(syncFillBtn, 400);
-};
-$('#audClose').onclick = () => {
-  try { chan && chan.postMessage({ t: 'bye' }); } catch (e) {}
-  try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
-  window.close();
-  setTimeout(() => { if (!window.closed) showAudHint('Safari did not let the app close this window. Close it from Safari’s tab bar, or swipe it away in the app switcher.'); }, 400);
-};
-document.addEventListener('fullscreenchange', syncFillBtn); document.addEventListener('webkitfullscreenchange', syncFillBtn);
-function applyRemoteView() {
-  const v = remoteView; if (!v || v.n !== pageNum || !curVp) return;
-  if (v.s <= 1.02) { view = { s: 1, tx: 0, ty: 0 }; }
-  else {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    view = { s: v.s, tx: W / 2 - base.left - v.s * v.ux * base.fit, ty: H / 2 - base.top - v.s * v.uy * base.fit };
-  }
-  pageEl.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.s})`; scheduleHiRes();
-}
-function startAudience() {
-  document.body.classList.add('audience'); document.title = 'BDLT PDF Presenter: projector';
-  showAudHint();
-  chan.onmessage = async ({ data: m }) => {
-    if (!m || !m.t) return;
-    if (m.t === 'doc') { if (m.laser) settings.laser = m.laser; remoteView = null; await loadBytes(new Uint8Array(m.bytes), m.name, { page: m.page, ink: m.ink }); (m.media || []).forEach(mediaRemote); }
-    else if (!pdfDoc) return;
-    else if (m.t === 'page') { if (m.n !== pageNum) { remoteView = null; laser = []; clearCanvas(livec); showPage(m.n); } }
-    else if (m.t === 'view') { remoteView = m; applyRemoteView(); }
-    else if (m.t === 'ink') { ink.set(m.n, m.strokes); if (m.n === pageNum) redrawInk(); }
-    else if (m.t === 'live') { if (m.st) { clearCanvas(livec); drawStroke(ctxOf(livec), m.st); } else clearCanvas(livec); }
-    else if (m.t === 'lz') { laser.push({ x: m.x, y: m.y, t: performance.now(), id: m.id }); if (!laserRAF) laserLoop(); }
-    else if (m.t === 'laserColour') settings.laser = m.laser;
-    else if (m.t === 'media') mediaRemote(m);
-    else if (m.t === 'close') { window.close(); showAudHint('Presenter mode is off. You can close this window.'); }
-  };
-  chan.postMessage({ t: 'hello' });
-  setInterval(() => chan.postMessage({ t: 'ping' }), 1500);
-  window.addEventListener('pagehide', () => { try { chan.postMessage({ t: 'bye' }); } catch (e) {} });
-}
-if (chan && !AUDIENCE) {
-  chan.onmessage = ({ data: m }) => {
-    if (!m || !settings.presenter) return;
-    if (m.t === 'hello') { lastPing = performance.now(); sendDoc(); updateLect(false); }
-    else if (m.t === 'ping') { const was = connected(); lastPing = performance.now(); if (!was) { sendDoc(); updateLect(false); } }
-    else if (m.t === 'bye') { lastPing = 0; updateLect(false); }
-  };
-}
-
 checkUpdate();
-if (AUDIENCE && chan) {
-  startAudience();
-} else {
+{
   setTool(settings.pencil ? 'pen' : 'hand');
-  if (SOLO || presenterBlocker()) settings.presenter = false;
-  updatePresenterUi();
+  updateLect();
   // Installed as an app from Chrome or Edge, the app is offered for PDFs (Open With in the
   // Finder or Explorer, see manifest.webmanifest): the file arrives here, with a handle that
   // lets Reload read it again.

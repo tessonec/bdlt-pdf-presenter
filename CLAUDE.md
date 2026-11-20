@@ -10,9 +10,14 @@ Where the work stands: `docs/STATE.md`. Coordination: CJT Milestones `messages/`
 ## Standing rules
 
 - Commit locally; **Claudio pushes** (GitLab `bdlt/bdlt-pdf-presenter` and GitHub). Never push.
-- Tags are annotated and without `v` (`1.6.3`); a release (tag, `APP_RELEASE`) needs Claudio's OK.
+- Tags are annotated and without `v` (`1.7.0`). Releases are this worker's to decide and announce
+  (coordinator, 17 Nov); pushing and GitLab releases only on Claudio's OK.
 - Never modify `~/Projects/bdlt-beamer-media`: read it only (theme and logos for the guide decks).
 - The three files in `test/media/` named `beamer-example-deck-*` stay uncommitted (Claudio's instruction).
 - Nothing is deleted without Claudio. Anything of another project goes as a message to its owner.
+- Before a commit that touches the app or the packer: `NODE_PATH=$(npm root -g) node test/browser/checks.js`
+  (needs Playwright, a local port and cdnjs; where the sandbox refuses them, say so in STATE).
+- One view only since 1.7.0 (Claudio, 20 Nov): no projector window or lecturer view; do not bring
+  them back without his say.
 - The media specification (`docs/media-spec.md`) and the embedding interface (`docs/embedding.md`)
   are this project's public interfaces: change them only compatibly, and say so in `CHANGELOG.md`.

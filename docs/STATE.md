@@ -1,46 +1,47 @@
 # State of BDLT PDF Presenter
 
-Updated 15 November 2026, 18:30 Zurich (Claude Code on the Mac, run by `tero-run`).
+Updated 20 November 2026, 22:45 Zurich (claude.ai chat linked to the Mac).
 
 ## Last done
 
-- 15 Nov: **embedding interface** (TeX Studio's request in its inventory of 14 Nov: replace the
-  `viewer-bridge.js` patch). A page around the app in a frame sends `hello`, then `goto`, `next`,
-  `prev`, `first`, `last`, `state`, `open` (PDF bytes, optionally keeping slide and ink); the app
-  reports `ready`, `page`, `loaded`, `reload`, `state`, `error`, only to that page.
-  `public/index.html`, `docs/embedding.md`, `test/embed-host.html` (a page for trying it by hand),
-  README section, CHANGELOG under Unreleased. Commit `43045b4`, local, not pushed, not released.
-  Taller told, as unreleased and untested
-  (`messages/20261115T172800Z_bdlt-tools-pdf-presenter_to_bdlt-tex-studio_note.md`).
-- The scripts parse (Node). **Not tried in a browser**: in this session the sandbox allowed no
-  local server and no access to cdnjs, and Playwright could not be installed.
-- First session under `cjt-worker`: `CLAUDE.md`, `docs/STATE.md`, `docs/SESSIONS.md` created.
-- Before: 1.6.3 (9 Oct), Open With in the Finder (13 Oct, pushed, untagged).
+- 20 Nov: **release 1.7.0** (commit and tag local, **not pushed**):
+  - **One view only** (Claudio, 20 Nov: separate views were never used and showed irrelevant
+    controls elsewhere): projector window, lecturer view, their toolbar button, setting, panels,
+    hint and every message between the copies removed (`public/index.html` 2160 → 1893 lines).
+    Laser, Reload and the overview's status row stay. Control name `projector` ignored (packer:
+    left out with a note). Guide slide S10 removed and its ID retired (presenter guide 10 slides).
+  - **Fix of `--artifact`** (bdlt-lib-analytics' note of 20 Nov): the `[hidden]` rule is now in the
+    body stylesheet too, so packed chat pages no longer show every hidden panel.
+  - With it: Open With (13 Oct) and the embedding interface (15 Nov), now **tried in Chromium**.
+  - `test/browser/checks.js`: 39 browser checks (both editions, keys, overview, ink, Ctrl+O/W,
+    packed pages incl. `--artifact`, `?hide=projector`, every embedding command). All pass; the
+    `--artifact` check fails on 1.6.3, as it should.
+  - Guide decks rebuilt with BDLT26 v3.4.1 (and `widgets/lib/bdlt-icons.js` of the theme's HEAD,
+    as the earlier build had); `build.sh check` passes (posters, both figures in the one view).
+    `build.sh` now links the theme's `bdltplots/` and `widgets/lib/` itself.
+  - `docs/media-spec.md` (owned here, coordinator 17 Nov): marked *1.7*, compatible (`bdlt.role`
+    always `single`, `sync` without effect).
+  - Skill `bdlt-tools-pdf-presenter` reworked (no `projector`; `--artifact` only from 1.7.0) and
+    posted to CJT Milestones `skills-inbox/bdlt-tools-pdf-presenter/SKILL.md` for `cjt-skills`.
 
 ## Next
 
-1. Try the embedding interface in Chrome with `test/embed-host.html` (see `docs/embedding.md`,
-   "Trying it"): every command, `open` with and without `keepPage`, Reload answered by the host,
-   `hello` again after the frame reloads, a VS Code webview as host (origin not `null`).
-2. After Claudio's OK: release it (1.7.0: new interface) together with the Open With commit, and
-   tell `bdlt-tex-studio` (Taller) that it can drop `viewer-bridge.js` once it has tried the interface.
-3. Guide deck "Open your own PDF": mention Open With (needs a build with `bdlt-beamer-media`'s theme,
-   which this sandbox could not read).
-4. `~/Projects/cjt-coordinator/WORKERS.md`: our line lacks the old name `bdlt-pdf-presenter` (repository,
-   folder, and the name in our messages); reported to the coordinator in the status of 15 Nov.
+1. **Claudio pushes**: `cd ~/Projects/bdlt-pdf-presenter && git push origin master --tags`. Until
+   then chats pack 1.6.3 from GitHub (the skill tells them to skip `--artifact`).
+2. After the push: tell Taller (`bdlt-tools-tex-studio`) the embedding interface is released and
+   tested, so it can drop `viewer-bridge.js`; tell `bdlt-doc-widgets` and `bdlt-tools-powerpoint-live`
+   about the spec's *1.7* marks (no projector copies).
+3. Not tested on devices: Safari and Firefox on the Mac, the iPad with Pencil.
+4. `~/Projects/cjt-coordinator/WORKERS.md`: our line still lacks the old name `bdlt-pdf-presenter`
+   (reported 15 Nov).
 
 ## Open questions for Claudio
 
-1. Release: the Open With commit and the embedding interface as **1.7.0** (or Open With alone as
-   1.6.4 first)?
-2. Should the Playwright tests move into the repository (`test/`), so a session on the Mac can run
-   them? (They live in the earlier cloud session only.) Running them here also needs Playwright
-   installed and local ports allowed in the sandbox.
-3. Who owns `window.bdlt` and the media spec? The presenter proposes to own it.
+- None. (The three of 15 Nov were settled by the coordinator on 17 Nov.)
 
 ## Waiting on
 
-- Claudio: questions 1–3. Taller: findings on the interface, if it tries it (not needed to go on).
+- Claudio: the push.
 
 ## Wake
 

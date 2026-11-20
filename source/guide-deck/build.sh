@@ -12,6 +12,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 R="${BDLT_REPO:-$HOME/Projects/bdlt-beamer-media}"
 PUBLIC="${PUBLIC:-../../public}"
+# the figures sit as widgets do in the theme repository: they load its bdltplots/ as ../../bdltplots and its
+# widgets/lib/ as ../lib. Two links to them (git ignores both), so that the build needs nothing set up by hand.
+[ -d "$R/bdltplots" ] && ln -sfn "$R/bdltplots" bdltplots
+[ -d "$R/widgets/lib" ] && ln -sfn "$R/widgets/lib" media/lib
 if [ "${1:-}" = media ]; then
   python3 media/style/make-latin-style.py "$R"
   node media/make-cover.mjs

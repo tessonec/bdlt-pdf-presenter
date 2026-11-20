@@ -1,7 +1,9 @@
 # BDLT media in PDF slides: specification v1
 
-Status: v1, 1 October 2026; clarified 2 October 2026 (additions marked *1.1*)
-Owner of this document: `bdlt-pdf-presenter` (this repository)
+Status: v1, 1 October 2026; clarified 2 October 2026 (additions marked *1.1*); 20 November 2026,
+BDLT PDF Presenter 1.7.0: one view only (changes marked *1.7*, all compatible)
+Owner of this document: `bdlt-pdf-presenter` (this repository; worker `bdlt-tools-pdf-presenter`,
+owner of `window.bdlt` by the coordinator's decision of 17 November 2026)
 Producer side: `bdlt-beamer-media` (LaTeX package, widgets, decks)
 
 This document is the contract between the two projects. The **producer** writes PDF slides
@@ -134,7 +136,7 @@ or an evolving D3 network.
 |---|---|---|
 | `src` | required | `attach:<name>.html` or `https://...` |
 | `assets` | none | Comma-separated list of further embedded files the widget may request (`attach:` names without the prefix), e.g. `assets=data.csv,plotly.min.js` |
-| `sync` | `state` | `state`: the projector copy follows the lecturer copy through the helper (section 4). `none`: the projector shows its own copy, not synchronised. |
+| `sync` | `state` | `state`: the projector copy follows the lecturer copy through the helper (section 4). `none`: the projector shows its own copy, not synchronised. *1.7:* accepted and without effect: there is one copy. |
 | `scale` | `1` | Zoom factor applied to the widget's content (CSS), so a widget designed at one size can fill a larger rectangle |
 | `design` | none | *1.1:* layout width in CSS px the widget was designed at (and its poster taken at). The presenter lays the widget out at exactly this width and scales it to the rectangle, so it looks like its poster on every screen. Without it, the widget is laid out at the rectangle's size on the current screen, which differs between iPad and projector. |
 | `x-<name>` | none | Free parameters passed to the widget as `bdlt.params.<name>` (string values). *1.1:* keys are lower-cased, so write names in lower case: `x-myParam` arrives as `bdlt.params.myparam`. |
@@ -154,25 +156,25 @@ Rules for widgets:
 ## 4. Widget helper API (`window.bdlt`)
 
 Before the widget's own scripts run, the presenter injects a small object `window.bdlt`.
-A widget that does not use it still works (`sync=none` behaviour). A widget that should look
-the same on the projector uses `bdlt.setState` / `bdlt.onState`.
+A widget that does not use it still works. `bdlt.setState` / `bdlt.onState` keep the widget's
+state in one place (and, until 1.6, kept the projector's copy in step).
 
 ```js
 bdlt.version          // "1"
-bdlt.role             // "lecturer" | "projector" | "single"
-                      //   single = same view (one screen); lecturer/projector = separate views
+bdlt.role             // "single". 1.7: always "single" (one view); "lecturer" and "projector"
+                      //   were the two copies of separate views until 1.6. Keep handling them
+                      //   if a widget must also run in an older presenter.
 bdlt.params           // { name: "value", ... } from the marker's x-<name> keys
-bdlt.seed             // integer, identical in the lecturer and projector copies
-bdlt.random()         // seeded PRNG in [0, 1), identical sequence in both copies
+bdlt.seed             // integer, the same every time the deck is opened (key and file name)
+bdlt.random()         // seeded PRNG in [0, 1), the same sequence every time
 bdlt.setState(obj)    // publish the widget's state (plain JSON, keep it small: < 64 KB)
-bdlt.onState(fn)      // fn(obj) is called whenever the state changes, in BOTH copies,
-                      //   including the copy that called setState. Drive the UI from here.
+bdlt.onState(fn)      // fn(obj) is called whenever the state changes, including in the
+                      //   widget that called setState. Drive the UI from here.
 bdlt.state            // the last state, or null
 bdlt.asset(name)      // Promise<string>: an object URL for an embedded file listed in `assets`
 bdlt.onShow(fn)       // the slide became visible (start or resume simulations)
 bdlt.onHide(fn)       // the slide was left (pause simulations, stop timers)
-bdlt.now()            // ms since the widget was first shown; the projector's clock follows
-                      //   the lecturer's, so time-driven animations stay aligned
+bdlt.now()            // ms since the widget was first shown
 bdlt.pen              // 1.1: who gets the Apple Pencil inside this widget. Default "presenter":
                       //   the Pencil writes the presenter's ink on top of the widget. A widget that
                       //   is itself edited with the Pencil sets  bdlt.pen = 'widget'  and then
@@ -190,7 +192,7 @@ bdlt.setState(bdlt.state || { damping: 0.85 });   // initial state
 
 For simulations (force layouts, random walks): seed every random choice with `bdlt.random()`,
 and either publish the positions occasionally with `setState` or drive the simulation from
-`bdlt.now()`. The projector copy receives no touch input; it only follows the state.
+`bdlt.now()`.
 
 When the helper is absent (the widget opened on its own in a browser), widgets SHOULD fall
 back gracefully, for example with `const bdlt = window.bdlt || {...}` stubs.
@@ -214,11 +216,10 @@ back gracefully, for example with `const bdlt = window.bdlt || {...}` stubs.
 5. **Slide changes.** On leaving a page, video and audio pause and widgets receive `onHide`,
    unless the next page has a marker with the same `id` and rectangle (overlay continuity).
    Returning to a page resumes from where it was.
-6. **Separate views.** The projector window shows the same media at the same place. A projector
-   that connects later receives the current state of every live element (*1.1*). The
-   lecturer's play, pause, seek, frame position and widget state are mirrored to the projector.
-   Audio plays on the lecturer's device only, unless the projector is the one with speakers,
-   which is configurable.
+6. **One view** (*1.7*). The presenter shows one copy of every slide; to present, the screen is
+   mirrored. Until 1.6 a projector window showed a second copy that followed the lecturer's
+   play, pause, seek, frame position and widget state; that was removed in 1.7.0. Producers
+   change nothing: markers, `sync` and the helper stay valid.
 7. **Saving.** Saving an annotated PDF keeps markers and embedded files unchanged.
 8. **Other viewers.** Nothing is required: they show the placeholder, and following the link
    does nothing useful.

@@ -9,7 +9,7 @@ departures listed under "Decisions".
 
 | Folder | Command | Slide | What it is | A pattern for |
 |---|---|---|---|---|
-| `gestures/` | in words (an interactive figure) | S06 | The page with its four tap zones; a tapped zone lights up like a lamp of the Simon game | a figure that answers taps at places; state-driven flashes that also show on the projector; a triple tap with a time limit |
+| `gestures/` | in words (an interactive figure) | S06 | The page with its four tap zones; a tapped zone lights up like a lamp of the Simon game | a figure that answers taps at places; state-driven flashes; a triple tap with a time limit |
 | `alive/` | in words (a small simulation) | S15 | One figure twice: a still picture on the left, running on the right | a run computed once from a seed and looked up per step; a slide that tells readers of other viewers what they miss |
 | `figures/` | | S06, S15 | `guide-figures.html`: both figures in one file, which is what the deck embeds (decision 7) | several figures of a deck sharing their fonts and library |
 | `cover.svg`, `cover.pdf`, `make-cover.mjs` | | S01 | the picture of the title slide, as a vector drawing | |
@@ -49,8 +49,8 @@ departures listed under "Decisions".
    off the figures (decision 10). A poster state must not use blurs, shadows or gradients:
    `make-poster-tikz.mjs` stops when it meets one.
 5. **Checked inside the presenter.** The release has no `check-widget.mjs`; `../check.mjs` opens
-   the built deck in `public/index.html` with a projector window and compares both copies after
-   every step. That is a stronger check for this deck, and it needs the presenter next to it.
+   the built deck in `public/index.html` and checks each figure's state after every step (until
+   1.7.0 it also compared the projector window's copy). It needs the presenter next to it.
 6. **The slide starts at the beginning, the poster shows the point.** `gestures`: lamps off on
    the slide, all on in the poster. `alive`: one block on the slide, the finished chain in the
    poster.
