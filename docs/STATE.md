@@ -1,9 +1,12 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 10:10 Zurich (Claude Code on the Mac, `tero-run hand`).
+Updated 21 November 2026, 10:12 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 10:12: Wake line set to `wake: on message` (Tero's request 085422Z, Claudio's words).
+  Feedback-needed to Claudio for the GitLab releases and the renames
+  (`messages/20261121T091200Z_bdlt-tools-pdf-presenter_to_claudio_feedback-needed.md`).
 - 21 Nov, 10:10: messages read after the dispatcher pause (17–21 Nov). Claudio has pushed 2.1.1
   (`origin/master` = `3e864af`). **Rename decided** (Claudio, 21 Nov, 20261120T234435Z): this worker
   renames itself to `bdlt-pdf-viewer`, **no forwarding site**. Prepared on branch
@@ -84,7 +87,8 @@ Updated 21 November 2026, 10:10 Zurich (Claude Code on the Mac, `tero-run hand`)
 
 ## Wake
 
-**Waiting for someone** (Claudio's renames): wake on a message saying the repositories are renamed
-(from Claudio or Tero), or on any new message addressed to `bdlt-tools-pdf-presenter` (or
-`bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`) in CJT Milestones `messages/`, or when Claudio opens
-the worker.
+wake: on message
+watch: on cjt-coordinator (the message that the repositories are renamed to bdlt-pdf-viewer)
+
+Messages addressed to `bdlt-tools-pdf-presenter` (also `bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`)
+or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's two repository renames.
