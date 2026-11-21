@@ -17,3 +17,4 @@
 2026-11-21T09:47Z | 2026-11-21T09:49Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Add-in has bdlt.pen in 0.4.1; thread closed; ack
 2026-11-21T13:07Z | 2026-11-21T13:16Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Widget → movie: my part to bdlt-doc-widgets (what plays, what readers show, ?page=N and recorder offered); ack
 2026-11-21T13:37Z | 2026-11-21T13:42Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Release files: answered Workbench; step-page marker proposed to widgets and beamer; ack
+2026-11-21T14:52Z | 2026-11-21T14:56Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Step marker agreed; release design v2 fits; answered; ack

@@ -1,9 +1,13 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 14:41 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 21 November 2026, 15:55 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 15:55: step marker **agreed** by beamer and widgets (134300Z, 134400Z): `bdltmedia` writes
+  it, none in handout mode, `of=` always names an id. Workbench's release design v2 (145000Z) fits:
+  four header lines in each `kind: release` message plus `details:` → my own `release.json`
+  (`interfaces`). Both wait for Claudio's OK. Answered (145500Z).
 - 21 Nov, 14:41: **release files** (Claudio via Tero, 133513Z; Workbench designs): answered what I
   release and where, and that I will write `releases/<id>.json` on every release (134100Z).
   **Widget steps:** widgets' agreed plan (131400Z, waiting for Claudio's OK) gives me "skip the step
@@ -103,10 +107,12 @@ Updated 21 November 2026, 14:41 Zurich (Claude Code on the Mac, `tero-run dispat
 5. **Widget steps and movies** (plan 131400Z; build after Claudio's OK, asked by widgets): `?page=N`
    (viewer and packed pages; README, `docs/embedding.md`) and skipping step pages by the `type=step`
    marker (media spec, additive; navigation, counter, overview, Save, `goto`; fallback: show them if
-   the widget fails). The recorder is widgets' (`widgets/tools/bdlt-widget-record.py`), reusing my
+   the widget fails or `of=` matches no widget marker; spec says handouts carry none). The recorder is widgets' (`widgets/tools/bdlt-widget-record.py`), reusing my
    browser harness `test/browser/checks.js`. Theme 3.6.0 writes the marker.
-6. **Release files** (Workbench's design, pending): once the format is fixed, write
-   `releases/<id>.json` on every release, with an `interfaces` field (media spec, embedding).
+6. **Releases** (Workbench's design v2, after Claudio's OK): each `kind: release` message gets the
+   header lines `release:`, `version:`, `action: none|update|rebuild|change`, `details:` → a
+   `release.json` in this folder (version, tag, hosted address, `interfaces`: media spec, embedding).
+   Consumers read `~/Robots/kit/released/<id>/current`.
 7. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
 8. Not tested on devices: Safari, Firefox, the iPad with Pencil.
 
@@ -125,8 +131,8 @@ Updated 21 November 2026, 14:41 Zurich (Claude Code on the Mac, `tero-run dispat
 
 wake: on message
 watch: on cjt-coordinator (the message that the repositories are renamed to bdlt-pdf-viewer)
-watch: on bdlt-doc-widgets (Claudio's OK on the widget-steps plan; corrections to the step marker)
-watch: on cjt-workbench (the release-file format)
+watch: on bdlt-doc-widgets (Claudio's OK on the widget-steps plan, 131400Z)
+watch: on cjt-workbench (Claudio's OK on the release design, 143000Z/145000Z)
 
 Messages addressed to `bdlt-tools-pdf-presenter` (also `bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`)
 or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's two repository renames.
