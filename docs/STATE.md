@@ -1,9 +1,14 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 14:15 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 21 November 2026, 14:41 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 14:41: **release files** (Claudio via Tero, 133513Z; Workbench designs): answered what I
+  release and where, and that I will write `releases/<id>.json` on every release (134100Z).
+  **Widget steps:** widgets' agreed plan (131400Z, waiting for Claudio's OK) gives me "skip the step
+  pages" and `?page=N`; proposed the marker `bdlt-media:v1?type=step&of=<id>&n=<k>&count=<N>` to
+  widgets and beamer (134000Z).
 - 21 Nov, 14:15: **widget → movie** (Claudio via Tero, 130543Z; bdlt-doc-widgets leads): my part sent
   (131500Z). The viewer already plays `frames`/`video`, so an exported widget is just such a marker;
   plain PDF readers show only posters, links and extra pages; packed pages share everything live.
@@ -95,11 +100,15 @@ Updated 21 November 2026, 14:15 Zurich (Claude Code on the Mac, `tero-run dispat
    run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
    `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
    `rename-bdlt-pdf-viewer`, merge the two "Unreleased" sections of CHANGELOG.md.
-5. **Widget → movie:** when bdlt-doc-widgets' plan names my parts: `?page=N` (viewer and packed
-   pages, documented in README and `docs/embedding.md`), and/or the recorder (where it lives: their
-   call with Taller). The recorder needs Playwright and a local port in runs.
-6. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
-7. Not tested on devices: Safari, Firefox, the iPad with Pencil.
+5. **Widget steps and movies** (plan 131400Z; build after Claudio's OK, asked by widgets): `?page=N`
+   (viewer and packed pages; README, `docs/embedding.md`) and skipping step pages by the `type=step`
+   marker (media spec, additive; navigation, counter, overview, Save, `goto`; fallback: show them if
+   the widget fails). The recorder is widgets' (`widgets/tools/bdlt-widget-record.py`), reusing my
+   browser harness `test/browser/checks.js`. Theme 3.6.0 writes the marker.
+6. **Release files** (Workbench's design, pending): once the format is fixed, write
+   `releases/<id>.json` on every release, with an `interfaces` field (media spec, embedding).
+7. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
+8. Not tested on devices: Safari, Firefox, the iPad with Pencil.
 
 ## Open questions for Claudio
 
@@ -116,7 +125,8 @@ Updated 21 November 2026, 14:15 Zurich (Claude Code on the Mac, `tero-run dispat
 
 wake: on message
 watch: on cjt-coordinator (the message that the repositories are renamed to bdlt-pdf-viewer)
-watch: on bdlt-doc-widgets (its plan for widget → movie)
+watch: on bdlt-doc-widgets (Claudio's OK on the widget-steps plan; corrections to the step marker)
+watch: on cjt-workbench (the release-file format)
 
 Messages addressed to `bdlt-tools-pdf-presenter` (also `bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`)
 or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's two repository renames.
