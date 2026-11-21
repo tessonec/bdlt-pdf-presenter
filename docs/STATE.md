@@ -1,9 +1,12 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 01:30 Zurich (claude.ai chat linked to the Mac).
+Updated 21 November 2026, 09:45 Zurich (claude.ai chat linked to the Mac).
 
 ## Last done
 
+- 21 Nov, 09:45: Claudio pushed up to 2.1.0. **2.1.1** (local, not pushed): the welcome slide's two
+  buttons have the same height. Skill `bdlt-tools-pdf-presenter` brought to 2.1 (proposed to Claudio
+  for his account, copy in `skills-inbox/`). TeX Studio told what to switch to (message of today).
 - 21 Nov, 01:30: **release 2.1.0** (local, not pushed), as Claudio asked by voice on 20 Nov:
   - **Welcome slide** at the start (`public/welcome.pdf`, one vector page, 53 kB, `welcome.tex`):
     title layout, the app's icon, buttons **Open a PDF** and **How to use it** (links to
@@ -47,7 +50,7 @@ Updated 21 November 2026, 01:30 Zurich (claude.ai chat linked to the Mac).
 
 ## Next
 
-1. **Claudio pushes** 2.0.0, 2.0.1 and 2.1.0 (1.7.0 is pushed): `cd ~/Projects/bdlt-pdf-presenter && git push origin master --tags`.
+1. **Claudio pushes** 2.1.1 (up to 2.1.0 pushed on 21 Nov): `cd ~/Projects/bdlt-pdf-presenter && git push origin master --tags`.
    Then he reinstalls the app on his iPad and Mac from `presenter.html` (README, "Install it as a presenter").
 2. **Rename** (plan agreed with Claudio on 20 Nov; sent to the coordinator):
    1. after the push, Claudio renames the repositories to `bdlt-pdf-viewer` (GitHub, GitLab);

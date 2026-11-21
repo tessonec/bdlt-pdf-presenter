@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 (21 November 2026)
+
+### Fixed
+- Welcome slide: the two buttons had different heights ("Open a PDF" has a letter below the line,
+  "How to use it" none); both now have the same height (`welcome.tex`).
+
 ## 2.1.0 (21 November 2026)
 
 A lighter start, as Claudio asked: a first visit downloads about 486 kB instead of about 780 kB.
