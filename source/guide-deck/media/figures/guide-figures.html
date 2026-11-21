@@ -412,10 +412,10 @@ const GAME_WORDS = {
   wrong: 'Wrong lamp. Tap a lamp to start again.', slow: 'Too slow. Tap a lamp to start again.'
 };
 
-// sound: one square wave at a time, only in the copy that is operated (never in the projector's)
+// sound: one square wave at a time
 let actx = null, osc = null, sounding = null;
 function audio() {
-  if (!SOUND || bdlt.role === 'projector') return null;
+  if (!SOUND) return null;
   if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { actx = new A(); } catch (e) { return null; } }
   if (actx.state === 'suspended') actx.resume();
   return actx;
@@ -520,7 +520,7 @@ let tripleTimer = null;
 const leave = () => { run++; clearTimeout(answerTimer); recent = []; };
 const endGame = () => { leave(); bdlt.setState({ ...first(), p: 1, bar: false, sheet: false, k: S().k + 1, best: S().best || 0 }); };
 document.getElementById('svg').addEventListener('pointerdown', e => {
-  if (bdlt.role === 'projector' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
   const r = g.select('rect').node().getBoundingClientRect();
   const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
@@ -533,14 +533,14 @@ document.getElementById('svg').addEventListener('pointerdown', e => {
 });
 bdlt.onState(s => {
   draw(s);
-  // taps in the lower quarter that do not become three in time are forgotten (the clock runs in one copy only)
+  // taps in the lower quarter that do not become three in time are forgotten
   clearTimeout(tripleTimer); tripleTimer = null;
-  if (bdlt.role !== 'projector' && !s.g && s.taps > 0)
+  if (!s.g && s.taps > 0)
     tripleTimer = setTimeout(() => { const c = S(); if (c.taps > 0 && !c.g) bdlt.setState({ ...c, taps: 0, hit: null, msg: 'slow' }); }, TRIPLE_MS);
 });
 // when the slide is left, a game ends: the zones are back on return
 bdlt.onHide(() => { clearTimeout(tripleTimer); tripleTimer = null; tone(0); sounding = null;
-  if (bdlt.role !== 'projector' && S() && S().g) { leave(); bdlt.setState({ ...first(), k: S().k + 1, best: S().best || 0 }); } });
+  if (S() && S().g) { leave(); bdlt.setState({ ...first(), k: S().k + 1, best: S().best || 0 }); } });
 if ('ResizeObserver' in window) new ResizeObserver(() => S() && draw(S())).observe(document.getElementById('wrap'));
 BDLT.whenFonts(() => { if (S()) draw(S()); });
 
@@ -656,12 +656,11 @@ document.getElementById('reset').onclick = () => bdlt.setState({ t: 0, running: 
 bdlt.onState(s => {
   draw(s);
   if (playB.dataset.icon !== (s.running ? 'pause' : 'play') || !playB.firstChild) bdltIcon(playB, s.running ? 'pause' : 'play', s.running ? 'Pause' : 'Play');
-  const driver = bdlt.role !== 'projector';                  // the clock runs only in the copy that may change the state
-  if (driver && s.running && !timer) timer = setInterval(tick, MS);
-  if ((!s.running || !driver) && timer) { clearInterval(timer); timer = null; }
+  if (s.running && !timer) timer = setInterval(tick, MS);
+  if (!s.running && timer) { clearInterval(timer); timer = null; }
 });
 function tick() { const s = S(); bdlt.setState(s.t >= T - 1 ? { t: T, running: false } : { t: s.t + 1, running: true }); }
-bdlt.onHide(() => { if (bdlt.role !== 'projector' && S() && S().running) bdlt.setState({ ...S(), running: false }); });
+bdlt.onHide(() => { if (S() && S().running) bdlt.setState({ ...S(), running: false }); });
 if ('ResizeObserver' in window) new ResizeObserver(() => S() && draw(S())).observe(document.getElementById('wrap'));
 BDLT.whenFonts(() => { BDLT.sizeChips(); if (S()) draw(S()); });
 

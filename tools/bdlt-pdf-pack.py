@@ -78,7 +78,7 @@ def main():
     svg, icon = os.path.join(os.path.dirname(app), 'icon.svg'), ''
     if os.path.isfile(svg):
         uri = 'data:image/svg+xml;base64,' + base64.b64encode(open(svg, 'rb').read()).decode()
-        page = page.replace('<img src="icon.png"', '<img data-bdlt-icon')
+        page = page.replace('<img src="icon.png"', '<img data-bdlt-icon').replace('<img src="icon.svg"', '<img data-bdlt-icon')
         page = page.replace('<link rel="icon" type="image/svg+xml" href="icon.svg">', '<link rel="icon" type="image/svg+xml" href="data:,">')
         icon = ('\n<script>(function(u){document.querySelectorAll("img[data-bdlt-icon]").forEach(function(i){i.src=u});'
                 'var l=document.querySelector(\'link[rel="icon"]\');if(l)l.href=u})("%s")</script>' % uri)

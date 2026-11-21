@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.1.0 (21 November 2026)
+
+A lighter start, as Claudio asked: a first visit downloads about 486 kB instead of about 780 kB.
+
+### Changed
+- The app opens on a **welcome slide** (`public/welcome.pdf`, one vector page, 53 kB) with the app's
+  icon and two buttons, **Open a PDF** and **How to use it**. The guide (`public/guide.pdf`, 141 kB;
+  until 2.0 `sample.pdf`) loads only when asked for: from the welcome slide, or Settings › About ›
+  How to use it. ⌘W or Ctrl+W on the guide goes back to the welcome slide.
+- **pdf-lib** (166 kB sent) is loaded on the first Save, not at every start.
+- The splash and About show `icon.svg` (5 kB) instead of `icon.png` (45 kB); the Home Screen icon is
+  still `icon.png`.
+- The browser tab names the open file ("lecture3.pdf · BDLT PDF Viewer").
+
+### Added
+- Links to `bdlt-viewer:open` and `bdlt-viewer:guide` in a PDF are buttons of the app (other viewers
+  ignore them); the welcome slide uses them.
+
+### Removed (what 1.7.0 left of the separate views)
+- The widget helper still sent the projector copy a clock message every two seconds and every
+  state change, and still had branches for the projector role; the app ignored them. Removed,
+  with the host's side. `bdlt.role` stays `single` (media spec, compatible).
+- The guide's two live figures (gestures, "Slides that run") had the same branches; removed.
+
 ## 2.0.1 (20 November 2026)
 
 ### Added

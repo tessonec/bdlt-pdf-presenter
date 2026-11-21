@@ -1,9 +1,29 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 20 November 2026, 23:30 Zurich (claude.ai chat linked to the Mac).
+Updated 21 November 2026, 01:30 Zurich (claude.ai chat linked to the Mac).
 
 ## Last done
 
+- 21 Nov, 01:30: **release 2.1.0** (local, not pushed), as Claudio asked by voice on 20 Nov:
+  - **Welcome slide** at the start (`public/welcome.pdf`, one vector page, 53 kB, `welcome.tex`):
+    title layout, the app's icon, buttons **Open a PDF** and **How to use it** (links to
+    `bdlt-viewer:open` / `bdlt-viewer:guide`, which the app turns into buttons). The guide
+    (`public/guide.pdf`, was `sample.pdf`) loads on demand; also Settings › About › How to use it.
+  - **pdf-lib on first Save** only; splash and About use `icon.svg` instead of `icon.png`.
+  - **First visit** (compressed, as sent): 2.0.1 about 780 kB → 2.1.0 about 486 kB (app 40,
+    welcome 53, icon 5, PDF.js 75 + worker 234, fonts 79). Later: pdf-lib 166 on first Save,
+    guide 141 on demand. Raw: about 2.3 MB → 1.7 MB (the PDF.js worker alone is 1.09 MB raw).
+  - **Audit of 1.7.0's removal** (Claudio asked that it be complete, not only the buttons): the
+    widget helper still posted a clock every 2 s and every state change for the projector copy,
+    with projector-role branches; the guide's two figures had the same branches. All removed.
+    Left on purpose: `bdlt.role` (always `single`, spec-compatible), the packer's acceptance of
+    `projector` as a retired name, the test fixtures in `test/media/src` (they stand for widgets
+    written by others, which may still test the role).
+  - **What 1.7.0 changed** (`public/index.html`, commit f1e7e1c against its parent): lines 2160 →
+    1893 (−267, −12 %); 139.7 → 121.3 kB (−13 %), compressed 43.5 → 38.3 kB; JS functions 158 →
+    135; calls between functions 299 → 225 (−25 %); event handlers 122 → 105; postMessage sites
+    10 → 4; timers 28 → 21; HTML ids 101 → 81; CSS rules 174 → 156.
+  - 61 browser checks pass; guide checks pass.
 - 20 Nov, 23:30: **release 2.0.1** (local, not pushed): **`presenter.html`**, the same app always in
   presenter mode (even with the saved settings gone), with its own install identity
   (`manifest-presenter.webmanifest`: "BDLT Presenter" on the iPad, "BDLT PDF Viewer (Presenter)" on a
@@ -27,7 +47,7 @@ Updated 20 November 2026, 23:30 Zurich (claude.ai chat linked to the Mac).
 
 ## Next
 
-1. **Claudio pushes** 2.0.0 and 2.0.1 (1.7.0 is pushed): `cd ~/Projects/bdlt-pdf-presenter && git push origin master --tags`.
+1. **Claudio pushes** 2.0.0, 2.0.1 and 2.1.0 (1.7.0 is pushed): `cd ~/Projects/bdlt-pdf-presenter && git push origin master --tags`.
    Then he reinstalls the app on his iPad and Mac from `presenter.html` (README, "Install it as a presenter").
 2. **Rename** (plan agreed with Claudio on 20 Nov; sent to the coordinator):
    1. after the push, Claudio renames the repositories to `bdlt-pdf-viewer` (GitHub, GitLab);

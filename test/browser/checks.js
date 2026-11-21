@@ -23,15 +23,15 @@ fs.writeFileSync(path.join(TMP, 'viewer.html'), index.replace('href="manifest.we
 fs.writeFileSync(path.join(TMP, 'test-blank.html'), '');
 fs.writeFileSync(path.join(TMP, 'presenter.html'), index.replace('href="manifest.webmanifest"', 'href="manifest-presenter.webmanifest"'));   // as the deployment makes it
 const pack = (args, out) => execFileSync('python3', [path.join(ROOT, 'tools', 'bdlt-pdf-pack.py'), ...args, '-o', path.join(TMP, out)], { stdio: 'pipe' });
-pack([path.join(PUB, 'sample.pdf'), '--artifact', '--title', 'Packed'], 'art-body.html');
+pack([path.join(PUB, 'guide.pdf'), '--artifact', '--title', 'Packed'], 'art-body.html');
 // a chat shows a page written with --artifact inside a skeleton of its own: imitate that
 fs.writeFileSync(path.join(TMP, 'art.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' +
   fs.readFileSync(path.join(TMP, 'art-body.html'), 'utf8') + '</body></html>');
 pack([MEDIA_PDF, '--title', 'Media'], 'packed-media.html');
-pack([path.join(PUB, 'sample.pdf'), '--show', 'nav,counter'], 'packed-min.html');
-pack([path.join(PUB, 'sample.pdf'), '--presenter'], 'packed-pres.html');
+pack([path.join(PUB, 'guide.pdf'), '--show', 'nav,counter'], 'packed-min.html');
+pack([path.join(PUB, 'guide.pdf'), '--presenter'], 'packed-pres.html');
 let packerRefuses = '';
-try { pack([path.join(PUB, 'sample.pdf'), '--hide', 'nosuchcontrol'], 'x.html'); } catch (e) { packerRefuses = String(e.stderr); }
+try { pack([path.join(PUB, 'guide.pdf'), '--hide', 'nosuchcontrol'], 'x.html'); } catch (e) { packerRefuses = String(e.stderr); }
 
 // --- a static server: the scratch folder first, then public/, then the repository root (test/)
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.pdf': 'application/pdf', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -69,7 +69,9 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
   const presTools = async p => [await vis(p, '[data-tool="laser"]'), await vis(p, '#bReload')];
   {
     const p = await newPage('index.html');
-    ok(/^1 \/ \d+$/.test(await counter(p)), 'app: the guide deck opens on slide 1', await counter(p));
+    ok(await counter(p) === '1 / 1' && await p.title() === 'BDLT PDF Viewer', 'app: opens on the welcome slide (one page)', await counter(p));
+    ok(await p.evaluate(() => typeof window.PDFLib) === 'undefined', 'app: pdf-lib is not loaded at the start');
+    ok(await p.evaluate(() => [...document.querySelectorAll('.media .cmd')].map(b => b.getAttribute('aria-label')).join()) === 'Open a PDF,How to use it', 'welcome: two buttons, Open a PDF and How to use it');
     ok(await p.title() === 'BDLT PDF Viewer' && await p.textContent('#aboutTitle') === 'BDLT PDF Viewer', 'app: its name is BDLT PDF Viewer', await p.title());
     ok((await presTools(p)).join() === 'false,false', 'app: opens as a viewer (no laser, no Reload)', await presTools(p));
     ok(!(await shownHidden(p)).length, 'app: no hidden panel shows', await shownHidden(p));
@@ -107,6 +109,8 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
   // 2. keys, overview, ink, open and close
   {
     const p = await newPage('index.html?mode=presenter');
+    await p.click('.media .cmd[aria-label="How to use it"]'); await p.waitForTimeout(2500);
+    ok(/^1 \/ 1[0-9]$/.test(await counter(p)) && (await p.title()).startsWith('guide.pdf'), 'welcome: How to use it loads the guide', await counter(p));
     await p.keyboard.press('ArrowRight'); await p.waitForTimeout(400);
     ok((await counter(p)).startsWith('2 /'), 'keys: → turns to slide 2', await counter(p));
     await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(400);
@@ -136,7 +140,14 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     ok(/mine/.test(await p.title()) || (await counter(p)).startsWith('1 /'), 'files: Ctrl+O opens a PDF', [await p.title(), await counter(p)]);
     await p.keyboard.press('Control+w'); await p.waitForTimeout(2000);
     const closed = await p.textContent('#toast');
-    ok(/Closed/.test(closed), 'files: Ctrl+W closes it and goes back to the guide', closed);
+    ok(/Closed/.test(closed) && await counter(p) === '1 / 1', 'files: Ctrl+W closes it and goes back to the welcome slide', [closed, await counter(p)]);
+    await p.click('.media .cmd[aria-label="Open a PDF"]'); await p.waitForTimeout(2500);
+    ok(/^mine/.test(await p.title()), 'welcome: Open a PDF opens the file chooser', await p.title());
+    await p.keyboard.press('Control+s'); await p.waitForTimeout(3000);
+    ok(await p.evaluate(() => typeof window.PDFLib) === 'object', 'save: pdf-lib is loaded on the first Save');
+    await p.keyboard.press('Escape'); await p.keyboard.press('Control+w'); await p.waitForTimeout(400); await p.keyboard.press('Control+w'); await p.waitForTimeout(1500);
+    await p.click('#bSettings'); await p.click('#bAbout'); await p.waitForTimeout(200); await p.click('#bGuide'); await p.waitForTimeout(2500);
+    ok((await p.title()).startsWith('guide.pdf'), 'About: How to use it loads the guide', await p.title());
     ok(!p.errs.length, 'keys and files: no errors', p.errs);
     await p.close();
   }
@@ -144,7 +155,7 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
   // 3. viewer.html: the same app, kept for old links
   {
     const p = await newPage('viewer.html');
-    ok(/^1 \/ \d+$/.test(await counter(p)) && await p.title() === 'BDLT PDF Viewer', 'viewer.html: opens the same app', await counter(p));
+    ok(await counter(p) === '1 / 1' && await p.title() === 'BDLT PDF Viewer', 'viewer.html: opens the same app', await counter(p));
     const hidden = await p.evaluate(() => ['[data-tool="laser"]', '#bReload', '#lect'].map(s => { const e = document.querySelector(s); return !e || getComputedStyle(e).display === 'none'; }));
     ok(hidden.every(Boolean), 'viewer.html: no laser, no Reload, no status row', hidden);
     ok(await p.evaluate(() => document.querySelector('link[rel="manifest"]').getAttribute('href')) === 'manifest-viewer.webmanifest', 'viewer.html: keeps its install identity');
@@ -215,7 +226,7 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     await p.setContent(`<iframe id="f" src="${BASE}index.html" style="width:1000px;height:600px"></iframe>`);
     await p.goto(BASE + 'test/embed-host.html').catch(() => {});
     await p.evaluate(src => { document.body.innerHTML = ''; const f = document.createElement('iframe'); f.id = 'ef'; f.src = src; f.style.cssText = 'width:1000px;height:600px'; document.body.appendChild(f);
-      window.evs = []; addEventListener('message', e => { if (e.data && e.data.bdltEmbed === 1 && e.source === f.contentWindow) evs.push(e.data); }); }, BASE + 'index.html');
+      window.evs = []; addEventListener('message', e => { if (e.data && e.data.bdltEmbed === 1 && e.source === f.contentWindow) evs.push(e.data); }); }, BASE + 'index.html?pdf=guide.pdf');
     await p.waitForTimeout(4000);
     const send = m => p.evaluate(m => document.getElementById('ef').contentWindow.postMessage(Object.assign({ bdltEmbed: 1 }, m), '*'), m);
     await send({ cmd: 'hello' }); await p.waitForTimeout(400);

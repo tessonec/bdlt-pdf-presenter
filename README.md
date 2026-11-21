@@ -245,14 +245,38 @@ Other PDF viewers simply show the placeholder image.
 | File | Purpose |
 |---|---|
 | `public/index.html` | The app (HTML, CSS and JavaScript in one file) |
-| `public/sample.pdf` | The guide deck that opens first; replace it to change the default deck |
+| `public/welcome.pdf` | The slide shown at the start (one vector page, 53 kB), with the buttons Open a PDF and How to use it |
+| `public/guide.pdf` | The guide, loaded only when asked for (How to use it, or Settings › About) |
 | `public/icon.png` | Home Screen icon (iPad only accepts PNG; at least 180×180 px) |
-| `public/icon.svg` | Browser tab icon and editable icon source |
+| `public/icon.svg` | Browser tab icon, the icon on the splash and in About, and editable icon source |
 | `source/guide-deck/` | Source of both guide decks, in LaTeX Beamer on the BDLT26 theme, with two live figures; `./build.sh` there builds them and copies them to `public/` (see its `README.md`) |
 | `test/browser/checks.js` | Browser checks of the app in both modes, packed pages and the embedding interface (below) |
 | `test/embed-host.html` | A page that frames the app and drives it, for trying the embedding interface by hand |
 
-The app loads PDF.js and pdf-lib from cdnjs, so it needs an internet connection when opened.
+The app loads PDF.js from cdnjs, so it needs an internet connection when opened; pdf-lib is
+loaded on the first Save only.
+
+### What a first visit downloads (2.1.0, compressed as sent)
+
+| Part | kB |
+|---|---|
+| `index.html` (the app) | 40 |
+| `welcome.pdf` | 53 |
+| `icon.svg` | 5 |
+| PDF.js (`pdf.min.js`) and its worker | 75 + 234 |
+| IBM Plex Sans and Mono (CSS and three font files) | 79 |
+| **Total** | **about 486** |
+| pdf-lib, on the first Save | 166 |
+| `guide.pdf`, on How to use it | 141 |
+
+Later visits take the libraries and fonts from the browser's cache. 2.0.1 sent about 780 kB on
+a first visit (the guide, pdf-lib and `icon.png` at the start).
+
+### Links in the slide that are buttons of the app
+
+A link to `bdlt-viewer:open` or `bdlt-viewer:guide` in a PDF becomes, in this app, a button over the
+link's area (Open a PDF; How to use it). Other PDF viewers ignore such links. The welcome slide
+uses them (`source/guide-deck/welcome.tex`).
 
 - Update check: each deployment is stamped with its commit id (see `.gitlab-ci.yml`); the
   app compares it with `version.json` when it opens or comes back to the foreground and

@@ -217,6 +217,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 #update .btn{height:36px}
 .ver{font-family:var(--num);font-size:12px;color:var(--muted);margin-right:auto;align-self:center}
 #bAbout{display:inline-flex;align-items:center;gap:8px}
+.media .cmd{all:unset;display:block;width:100%;height:100%;cursor:pointer;border-radius:12px}
+.media .cmd:focus-visible{outline:3px solid var(--accent)}
 #bAbout img{width:22px;height:22px;border-radius:5px}
 #aboutPanel{text-align:center}
 #aboutPanel .about{display:grid;justify-items:center;gap:10px}
@@ -237,7 +239,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<div id="splash" role="status"><div><img src="icon.png" alt=""><h1>BDLT PDF Viewer</h1><p id="splashMode"></p><p id="splashVer"></p></div></div>
+<div id="splash" role="status"><div><img src="icon.svg" alt=""><h1>BDLT PDF Viewer</h1><p id="splashMode"></p><p id="splashVer"></p></div></div>
 
 <div id="stage" aria-label="Slide">
   <div id="page"><canvas id="pdfc"></canvas><div id="media"></div><canvas id="inkc"></canvas><canvas id="livec"></canvas><div id="textc" class="textLayer" hidden></div><div id="marq" hidden></div></div>
@@ -280,7 +282,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 
 <div id="aboutPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
   <div class="about">
-    <img src="icon.png" alt="">
+    <img src="icon.svg" alt="">
     <h2 id="aboutTitle">BDLT PDF Viewer</h2>
     <p class="ver" id="aboutVer" style="margin:0"></p>
     <p id="aboutWhat">Shows the slides of a PDF with their live media, lets you write on them and save, and has a presenter mode for lecturers.</p>
@@ -289,7 +291,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     <p class="fine">Uses PDF.js (Mozilla, Apache 2.0), pdf-lib (MIT), icons from Tabler Icons (MIT) and the IBM Plex typefaces (OFL). Your PDFs stay on this device: nothing is uploaded.</p>
     <p class="fine"><a href="https://www.blockchain.uzh.ch" target="_blank" rel="noopener">blockchain.uzh.ch</a></p>
   </div>
-  <div class="row"><button class="btn pri" id="bAboutClose">Close</button></div>
+  <div class="row"><button class="btn" id="bGuide">How to use it</button><button class="btn pri" id="bAboutClose">Close</button></div>
 </div>
 
 <div id="pop" class="pop" role="menu" aria-label="Colours" hidden></div>
@@ -346,7 +348,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   </section>
   <div class="row">
     <span class="ver" id="verLbl"></span>
-    <button class="btn" id="bAbout"><img src="icon.png" alt="">About</button>
+    <button class="btn" id="bAbout"><img src="icon.svg" alt="">About</button>
     <button class="btn" id="bSetReset">Reset to defaults</button>
     <button class="btn pri" id="bSetDone">Done</button>
   </div>
@@ -360,7 +362,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 
 <!-- bdlt:deck (tools/bdlt-pdf-pack.py puts a PDF here, as <script type="application/pdf;base64" id="bdltDeck">) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -375,7 +376,7 @@ const $ = s => document.querySelector(s);
 // deck and needs no other file. data-name is the file name; data-edition="presenter" opens it in
 // presenter mode.
 const EMBED = document.getElementById('bdltDeck');
-const HOME_NAME = EMBED ? (EMBED.dataset.name || 'slides.pdf') : 'sample.pdf';
+const HOME_NAME = EMBED ? (EMBED.dataset.name || 'slides.pdf') : 'welcome.pdf';   // 2.1: one vector slide; the guide (guide.pdf) loads on demand
 const APP_NAME = 'BDLT PDF Viewer';
 const VIEWER_PAGE = /(^|\/)viewer\.html$/i.test(location.pathname);
 const PRESENTER_PAGE = /(^|\/)presenter\.html$/i.test(location.pathname);
@@ -1095,6 +1096,7 @@ async function loadBytes(bytes, name, opts = {}) {
     if (tok !== loadTok) { doc.destroy(); return false; }
     if (pdfDoc) pdfDoc.destroy();
     pdfDoc = doc; pdfBytes = bytes; fileName = name; numPages = doc.numPages;
+    if (!EMBED) document.title = name === HOME_NAME ? APP_NAME : name + ' · ' + APP_NAME;   // the tab names the open file (a packed page keeps its own title)
     const keepSig = savedSig; ink = new Map(); hist = new Map(); redoStack.clear(); savedSig = 0; cache.clear(); vps.clear(); thumbQueue.length = 0;
     mediaReset();
     if (opts.ink) { ink = new Map(opts.ink); savedSig = keepSig; }
@@ -1103,7 +1105,7 @@ async function loadBytes(bytes, name, opts = {}) {
     return true;
   } catch (err) { if (!opts.quiet) { console.error(err); toast('This file could not be opened as a PDF.'); } return false; }
 }
-// Where the open deck came from: 'sample', 'url' (?pdf=...), 'file' (opened or dropped) or 'embed'
+// Where the open deck came from: 'sample' (the welcome slide, or the deck packed into the page), 'guide', 'url' (?pdf=...), 'file' (opened or dropped) or 'embed'
 // (sent by the page around the app, docs/embedding.md; Reload asks that page for it again).
 // lastHandle exists in browsers with the File System Access API (Chrome, Edge); with it the file
 // can be read again after it changed on disk, which a plain file input does not allow there.
@@ -1240,11 +1242,23 @@ window.addEventListener('keydown', e => {
 let readyFile = null, readyUrl = null, dlCap = null;
 try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { dlCap = x; }).catch(() => {}); } catch (e) {}
 function hexRgb(h) { const n = parseInt(h.slice(1), 16); return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); }
+// pdf-lib (525 kB, 166 kB sent) is only needed to save: it is loaded on the first Save (2.1)
+const PDFLIB_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+let pdfLibLoading = null;
+function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve();
+  return pdfLibLoading = pdfLibLoading || new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = PDFLIB_URL;
+    sc.onload = () => res(); sc.onerror = () => { pdfLibLoading = null; rej(new Error('pdf-lib could not be loaded: Save needs the network the first time.')); };
+    document.head.appendChild(sc);
+  });
+}
 async function savePdf() {
   if (!pdfBytes || !shown('save')) return;
   const count = [...ink.values()].reduce((a, s) => a + s.length, 0);
   toast(count ? 'Writing your ink into the PDF…' : 'No ink yet. Saving a copy of the PDF…', 1800);
   try {
+    await loadPdfLib();
     const { PDFDocument, LineCapStyle } = PDFLib;
     const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
     const pages = doc.getPages();
@@ -1361,6 +1375,8 @@ async function reloadDeck() {
       else toast('The PDF is not complete yet. Try again in a moment.', 3500);
     } else if (deckSrc === 'embed') {
       embedEmit('reload');   // the host answers with open, keepPage: true
+    } else if (deckSrc === 'guide') {
+      await openGuide();
     } else {
       await loadBytes(await sampleDeck(), HOME_NAME, keep); toast('Reloaded ' + clock(), 1500);
     }
@@ -1369,18 +1385,24 @@ async function reloadDeck() {
   }
 }
 
-// ---------- sample deck: sample.pdf next to index.html (replace that file to change it) ----------
+// ---------- the deck shown at the start: welcome.pdf next to index.html (one vector slide), or the packed deck ----------
 async function sampleDeck() {
   if (EMBED) {   // the deck packed into this page
     const t = atob(EMBED.textContent.replace(/\s+/g, '')), b = new Uint8Array(t.length);
     for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
     return b;
   }
-  for (const f of ['sample.pdf']) {
-    const r = await fetch(f, { cache: 'no-cache' });
-    if (r.ok) return new Uint8Array(await r.arrayBuffer());
-  }
-  throw new Error('sample.pdf not found');
+  const r = await fetch('welcome.pdf', { cache: 'no-cache' });
+  if (r.ok) return new Uint8Array(await r.arrayBuffer());
+  throw new Error('welcome.pdf not found');
+}
+// The guide deck, loaded only when asked for: the welcome slide's "How to use it", or About
+async function openGuide() {
+  try {
+    const r = await fetch('guide.pdf', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    if (await loadBytes(new Uint8Array(await r.arrayBuffer()), 'guide.pdf')) { deckSrc = 'guide'; lastFile = null; lastHandle = null; lastStamp = ''; updateReloadUi(); }
+  } catch (e) { toast('The guide could not be loaded (it needs the network).', 3500); }
 }
 
 
@@ -1426,6 +1448,8 @@ async function fileUrl(m, src) {
   (m.urls = m.urls || []).push(u); return u;
 }
 function parseMarker(uri) {
+  // a link to bdlt-viewer:<command> is a button of this app (the welcome slide); other viewers ignore it
+  if (typeof uri === 'string' && uri.startsWith('bdlt-viewer:')) return { type: 'command', cmd: uri.slice(12), src: '-' };
   if (typeof uri !== 'string' || !uri.startsWith('bdlt-media:')) return null;
   const parts = uri.slice(11).split(';');
   if (parts[0] !== 'v1') return null;
@@ -1487,7 +1511,7 @@ function createMedia(spec) {
   mediaLayer.appendChild(el);
   const m = { key: spec.key, spec, rect: spec.rect, el, api: null };
   mediaPool.set(spec.key, m);
-  const make = { video: makeVideo, audio: makeVideo, image: makeImage, frames: makeFrames, widget: makeWidget }[spec.type];
+  const make = { video: makeVideo, audio: makeVideo, image: makeImage, frames: makeFrames, widget: makeWidget, command: makeCommand }[spec.type];
   if (!make) { el.remove(); mediaPool.delete(spec.key); return null; }
   try { m.api = make(m); } catch (e) { console.warn('media', e); }
   return m;
@@ -1495,6 +1519,15 @@ function createMedia(spec) {
 function mediaError(m, msg) {
   m.el.innerHTML = ''; m.el.style.pointerEvents = 'none'; console.warn('BDLT media:', msg);
   toast(msg, 4000);
+}
+// ---------- app commands in the PDF: an invisible button over the link's area ----------
+const COMMANDS = { guide: { label: 'How to use it', run: () => openGuide() }, open: { label: 'Open a PDF', run: () => { if (shown('open')) openPicker(); } } };
+function makeCommand(m) {
+  const c = COMMANDS[m.spec.cmd];
+  if (!c) { m.el.style.pointerEvents = 'none'; return {}; }
+  const b = document.createElement('button'); b.className = 'cmd'; b.setAttribute('aria-label', c.label); b.title = c.label;
+  b.onclick = e => { e.stopPropagation(); c.run(); };
+  m.el.appendChild(b); return {};
 }
 const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>';
 
@@ -1630,29 +1663,25 @@ function seedOf(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(
 const widgetFrames = new Map();   // contentWindow -> media
 function helperScript(m) {
   const params = {}; for (const [k, v] of Object.entries(m.spec)) if (k.startsWith('x-')) params[k.slice(2)] = v;
-  const role = 'single';   // one view since 1.7.0; the spec keeps the field
-  const cfg = JSON.stringify({ role, params, seed: seedOf(m.key + '|' + fileName) });
-  return `<script>(function(){var C=${cfg.replace(/</g, '\\u003c')};var fs=[],sh=[],hd=[],aw={},n=0,t0=performance.now(),off=0,s=C.seed;
+  const cfg = JSON.stringify({ params, seed: seedOf(m.key + '|' + fileName) });
+  return `<script>(function(){var C=${cfg.replace(/</g, '\\u003c')};var fs=[],sh=[],hd=[],aw={},n=0,t0=performance.now(),s=C.seed;
 var P=function(m){parent.postMessage(Object.assign({__bdlt:1},m),'*')};
-var b=window.bdlt={version:'1',role:C.role,params:C.params,seed:C.seed,state:null,pen:'presenter',
+var b=window.bdlt={version:'1',role:'single',params:C.params,seed:C.seed,state:null,pen:'presenter',
 random:function(){s=(s*16807)%2147483647;return (s-1)/2147483646},
-setState:function(o){b.state=o;if(C.role!=='projector')P({t:'state',s:o});fs.forEach(function(f){try{f(o)}catch(e){console.error(e)}})},
+setState:function(o){b.state=o;fs.forEach(function(f){try{f(o)}catch(e){console.error(e)}})},
 onState:function(f){fs.push(f)},onShow:function(f){sh.push(f)},onHide:function(f){hd.push(f)},
-now:function(){return performance.now()-t0+off},
+now:function(){return performance.now()-t0},
 asset:function(name){return new Promise(function(res,rej){var id=++n;aw[id]=[res,rej];P({t:'asset',id:id,name:name})})}};
 addEventListener('message',function(e){var m=e.data;if(!m||!m.__bdlt||e.source!==parent)return;
-if(m.t==='state'){b.state=m.s;fs.forEach(function(f){try{f(m.s)}catch(x){console.error(x)}})}
-else if(m.t==='show')sh.forEach(function(f){f()});else if(m.t==='hide')hd.forEach(function(f){f()});
-else if(m.t==='clock')off=m.ms-(performance.now()-t0);
+if(m.t==='show')sh.forEach(function(f){f()});else if(m.t==='hide')hd.forEach(function(f){f()});
 else if(m.t==='asset'){var w=aw[m.id];delete aw[m.id];if(!w)return;if(m.err)w[1](new Error(m.err));else w[0](URL.createObjectURL(new Blob([m.buf],{type:m.type})))}});
-if(C.role!=='projector'){setInterval(function(){P({t:'clock',ms:b.now()})},2000);
 ['pointerdown','pointermove','pointerup','pointercancel'].forEach(function(ty){addEventListener(ty,function(e){if(e.pointerType!=='pen'||b.pen==='widget')return;
 e.preventDefault();e.stopImmediatePropagation();P({t:'pen',type:ty,x:e.clientX,y:e.clientY,p:e.pressure||.5,id:e.pointerId})},true)});
 addEventListener('keydown',function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target;
 if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
 if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','PageDown','PageUp','Home','End','Escape'].indexOf(e.key)<0)return;e.preventDefault();P({t:'key',key:e.key})});
 var sty=function(e){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].touchType==='stylus'){if(e.cancelable)e.preventDefault();return}};
-addEventListener('touchstart',sty,{capture:true,passive:false});addEventListener('touchmove',sty,{capture:true,passive:false});}
+addEventListener('touchstart',sty,{capture:true,passive:false});addEventListener('touchmove',sty,{capture:true,passive:false});
 })();<\/script>`;
 }
 function makeWidget(m) {
@@ -1681,8 +1710,7 @@ function makeWidget(m) {
   })().catch(e => mediaError(m, 'This slide’s widget could not be loaded. ' + e.message));
   const send = msg => { try { f.contentWindow && f.contentWindow.postMessage(Object.assign({ __bdlt: 1 }, msg), '*'); } catch (e) {} };
   m.fromWidget = async msg => {
-    if (msg.t === 'state' || msg.t === 'clock') return;   // shared with other copies of the slide before 1.7.0; one view now
-    else if (msg.t === 'pen') penFromWidget(f, msg);
+    if (msg.t === 'pen') penFromWidget(f, msg);
     else if (msg.t === 'asset') {
       const allowed = (o.assets || '').split(',').map(x => x.trim()).filter(Boolean);
       if (!allowed.includes(msg.name)) return send({ t: 'asset', id: msg.id, err: 'Not listed in assets: ' + msg.name });
@@ -1762,7 +1790,7 @@ function penFromWidget(f, msg) {
 }
 
 // ---------- update check: GitLab stamps the build into APP_VERSION and version.json ----------
-const APP_RELEASE = '2.0.1';            // raise by hand for notable releases
+const APP_RELEASE = '2.1.0';            // raise by hand for notable releases
 const APP_VERSION = '__BUILD__';      // replaced by GitLab with the commit id on every deployment
 const STAMPED = !APP_VERSION.startsWith('__');
 const BUILD4 = STAMPED ? APP_VERSION.slice(0, 4) : 'dev';
@@ -1846,6 +1874,7 @@ function settingsChanged() { saveSettings(); syncColours(); renderSettings(); }
 $('#bSettings').onclick = () => { renderSettings(); setPanel.hidden = false; };
 $('#bSetDone').onclick = () => { setPanel.hidden = true; };
 // About: the icon, the version, who made it and what it is built on
+$('#bGuide').onclick = () => { $('#aboutPanel').hidden = true; openGuide(); };
 $('#bAbout').onclick = () => {
   $('#aboutTitle').textContent = APP_NAME; $('#aboutVer').textContent = VERSION_TEXT;
   setPanel.hidden = true; $('#aboutPanel').hidden = false;

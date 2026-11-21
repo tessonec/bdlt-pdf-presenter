@@ -26,3 +26,5 @@ S03 and S04 (Tap the right third, Tap the left third) were removed on 6 October 
 S11 (Separate views: projector and lecturer) was merged into S10 on 6 October 2026, as its right column; its ID is retired. S12 (Save) moved up, after the tools.
 S10 (Present with the same view, or with separate views) was removed on 20 November 2026 with the separate views themselves (release 1.7.0); its ID is retired.
 On 20 November 2026 (release 2.0.0) the two editions became one guide: S16 is now for everyone; the laser row of S08 and the Reload row of S09 moved to S18; S18 and S19 are new.
+
+The welcome slide (`welcome.tex`, 2.1): W01, Title layout, "BDLT PDF Viewer", the app's icon, and two buttons, Open a PDF and How to use it (links to `bdlt-viewer:open` and `bdlt-viewer:guide`). The guide (`deck.tex`) is no longer the first PDF: it loads when asked for.

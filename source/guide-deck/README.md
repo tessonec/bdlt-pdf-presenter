@@ -1,12 +1,13 @@
 # Guide deck of BDLT PDF Viewer
 
-The PDF that opens first in the app (`public/sample.pdf`), written in LaTeX Beamer on the group's
+The guide of the app (`public/guide.pdf`, loaded when someone asks for it) and the welcome slide that
+opens first (`public/welcome.pdf`, `welcome.tex`, since 2.1), written in LaTeX Beamer on the group's
 BDLT26 theme. One guide since 2.0: the slides everyone needs, then a section "Presenter mode" with
 only what presenter mode adds. It replaces the PowerPoint guide of releases up to 1.4.0, and the two
 guides (presenter and viewer) of 1.5 to 1.7.
 
 ```bash
-./build.sh          # the deck -> build/deck.pdf, copied to ../../public/sample.pdf
+./build.sh          # build/deck.pdf and build/welcome.pdf, copied to ../../public/guide.pdf and welcome.pdf
 ./build.sh media    # first makes the two live figures and the cover again, then the deck
 ./build.sh check    # the deck, then each poster against its figure, then both figures operated inside the app
 ```
@@ -18,6 +19,7 @@ Playwright (`npm install playwright`); `media` needs `pip install fonttools brot
 | File | |
 |---|---|
 | `deck.tex` | the source of the guide |
+| `welcome.tex` | the welcome slide: the title layout, the app's icon, two buttons that are links to `bdlt-viewer:open` and `bdlt-viewer:guide` |
 | `deck-handout.tex` | the handout wrapper; built only to check that it carries no live media |
 | `outline.md` | one row per slide, with its ID |
 | `make-icons.py`, `guide-icons.tex` | the toolbar icons as TikZ drawings (the same paths as in `public/index.html`) |

@@ -135,12 +135,11 @@ document.getElementById('reset').onclick = () => bdlt.setState({ t: 0, running: 
 bdlt.onState(s => {
   draw(s);
   if (playB.dataset.icon !== (s.running ? 'pause' : 'play') || !playB.firstChild) bdltIcon(playB, s.running ? 'pause' : 'play', s.running ? 'Pause' : 'Play');
-  const driver = bdlt.role !== 'projector';                  // the clock runs only in the copy that may change the state
-  if (driver && s.running && !timer) timer = setInterval(tick, MS);
-  if ((!s.running || !driver) && timer) { clearInterval(timer); timer = null; }
+  if (s.running && !timer) timer = setInterval(tick, MS);
+  if (!s.running && timer) { clearInterval(timer); timer = null; }
 });
 function tick() { const s = S(); bdlt.setState(s.t >= T - 1 ? { t: T, running: false } : { t: s.t + 1, running: true }); }
-bdlt.onHide(() => { if (bdlt.role !== 'projector' && S() && S().running) bdlt.setState({ ...S(), running: false }); });
+bdlt.onHide(() => { if (S() && S().running) bdlt.setState({ ...S(), running: false }); });
 if ('ResizeObserver' in window) new ResizeObserver(() => S() && draw(S())).observe(document.getElementById('wrap'));
 BDLT.whenFonts(() => { BDLT.sizeChips(); if (S()) draw(S()); });
 
