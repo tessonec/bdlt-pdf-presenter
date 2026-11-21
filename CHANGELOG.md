@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Media spec (compatible, marked *2.2*): a host that draws no ink starts `bdlt.pen` as `'widget'`,
+  so a widget is not told that the host takes the Pencil when it does not. Asked for by the
+  PowerPoint add-in through `bdlt-doc-widgets` (21 Nov). Only the two values `'presenter'` and
+  `'widget'` exist.
+- The app itself: with the ink hidden (`?hide=ink`, `bdltConfig`, packer `--hide ink`) a widget's
+  `bdlt.pen` starts as `'widget'`, so the Pencil works the widget instead of being lost (the app
+  draws no ink then). With ink shown, unchanged. The scripts parse; the browser checks could not
+  run in the session that made it (refused by the run's permissions).
+
 ## 2.1.1 (21 November 2026)
 
 ### Fixed

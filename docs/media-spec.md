@@ -1,7 +1,8 @@
 # BDLT media in PDF slides: specification v1
 
 Status: v1, 1 October 2026; clarified 2 October 2026 (additions marked *1.1*); 20 November 2026,
-BDLT PDF Presenter 1.7.0: one view only (changes marked *1.7*, all compatible)
+BDLT PDF Presenter 1.7.0: one view only (changes marked *1.7*, all compatible); 21 November 2026,
+BDLT PDF Viewer 2.2: `bdlt.pen` of a host without ink (marked *2.2*, compatible)
 Owner of this document: `bdlt-pdf-presenter` (this repository; worker `bdlt-tools-pdf-presenter`,
 owner of `window.bdlt` by the coordinator's decision of 17 November 2026)
 Producer side: `bdlt-beamer-media` (LaTeX package, widgets, decks)
@@ -179,6 +180,11 @@ bdlt.pen              // 1.1: who gets the Apple Pencil inside this widget. Defa
                       //   the Pencil writes the presenter's ink on top of the widget. A widget that
                       //   is itself edited with the Pencil sets  bdlt.pen = 'widget'  and then
                       //   receives the Pencil's pointer events; the presenter draws no ink in it.
+                      // 2.2: a host that draws no ink (BDLT PDF Viewer with ?hide=ink, the
+                      //   PowerPoint add-in) starts it as 'widget': the widget has the Pencil.
+                      //   Only the two values exist. A widget that needs the host's ink reads
+                      //   bdlt.pen at start-up; one that takes the pen sets 'widget' and does not
+                      //   depend on the starting value.
 ```
 
 Recommended pattern:
@@ -210,7 +216,8 @@ back gracefully, for example with `const bdlt = window.bdlt || {...}` stubs.
    dragging, and also pinches that start there); slide-navigation tap zones do not apply
    there. To zoom the page, pinch outside the media. The Pencil always draws ink, also over
    media: inside a widget the helper forwards Pencil events to the presenter, so the widget
-   never sees them, unless the widget sets `bdlt.pen = 'widget'` (*1.1*, section 4). A mouse
+   never sees them, unless the widget sets `bdlt.pen = 'widget'` (*1.1*, section 4). With the
+   ink hidden (`?hide=ink`) the presenter draws none, and `bdlt.pen` starts as `'widget'` (*2.2*). A mouse
    operates media like a finger.
 4. **Zoom and pan.** Media scale and move with the page.
 5. **Slide changes.** On leaving a page, video and audio pause and widgets receive `onHide`,

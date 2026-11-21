@@ -1663,10 +1663,11 @@ function seedOf(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(
 const widgetFrames = new Map();   // contentWindow -> media
 function helperScript(m) {
   const params = {}; for (const [k, v] of Object.entries(m.spec)) if (k.startsWith('x-')) params[k.slice(2)] = v;
-  const cfg = JSON.stringify({ params, seed: seedOf(m.key + '|' + fileName) });
+  // pen: with the ink hidden (?hide=ink) the app draws none, so the widget has the Pencil (media spec 4, 2.2)
+  const cfg = JSON.stringify({ params, seed: seedOf(m.key + '|' + fileName), pen: shown('ink') ? 'presenter' : 'widget' });
   return `<script>(function(){var C=${cfg.replace(/</g, '\\u003c')};var fs=[],sh=[],hd=[],aw={},n=0,t0=performance.now(),s=C.seed;
 var P=function(m){parent.postMessage(Object.assign({__bdlt:1},m),'*')};
-var b=window.bdlt={version:'1',role:'single',params:C.params,seed:C.seed,state:null,pen:'presenter',
+var b=window.bdlt={version:'1',role:'single',params:C.params,seed:C.seed,state:null,pen:C.pen,
 random:function(){s=(s*16807)%2147483647;return (s-1)/2147483646},
 setState:function(o){b.state=o;fs.forEach(function(f){try{f(o)}catch(e){console.error(e)}})},
 onState:function(f){fs.push(f)},onShow:function(f){sh.push(f)},onHide:function(f){hd.push(f)},
