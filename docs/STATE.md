@@ -1,9 +1,14 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 10:48 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 21 November 2026, 14:15 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 14:15: **widget → movie** (Claudio via Tero, 130543Z; bdlt-doc-widgets leads): my part sent
+  (131500Z). The viewer already plays `frames`/`video`, so an exported widget is just such a marker;
+  plain PDF readers show only posters, links and extra pages; packed pages share everything live.
+  Offered: `?page=N` in the address, and a recorder (headless Chromium → PNG frames or MP4).
+  Waiting for widgets' plan before building.
 - 21 Nov, 10:48: the PowerPoint add-in has the `bdlt.pen` rule in its 0.4.1 (local, not tagged;
   094321Z). Thread closed; each side sends a `release` note when it releases.
 - 21 Nov, 10:43: the PowerPoint add-in prefers `'widget'` too (093233Z; decision already sent);
@@ -90,8 +95,11 @@ Updated 21 November 2026, 10:48 Zurich (Claude Code on the Mac, `tero-run dispat
    run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
    `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
    `rename-bdlt-pdf-viewer`, merge the two "Unreleased" sections of CHANGELOG.md.
-5. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
-6. Not tested on devices: Safari, Firefox, the iPad with Pencil.
+5. **Widget → movie:** when bdlt-doc-widgets' plan names my parts: `?page=N` (viewer and packed
+   pages, documented in README and `docs/embedding.md`), and/or the recorder (where it lives: their
+   call with Taller). The recorder needs Playwright and a local port in runs.
+6. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
+7. Not tested on devices: Safari, Firefox, the iPad with Pencil.
 
 ## Open questions for Claudio
 
@@ -108,6 +116,7 @@ Updated 21 November 2026, 10:48 Zurich (Claude Code on the Mac, `tero-run dispat
 
 wake: on message
 watch: on cjt-coordinator (the message that the repositories are renamed to bdlt-pdf-viewer)
+watch: on bdlt-doc-widgets (its plan for widget → movie)
 
 Messages addressed to `bdlt-tools-pdf-presenter` (also `bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`)
 or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's two repository renames.
