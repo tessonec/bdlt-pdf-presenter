@@ -1,9 +1,14 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 10:29 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 21 November 2026, 10:42 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 10:40: **`bdlt.pen` for hosts without ink** (request of bdlt-doc-widgets for the PowerPoint
+  add-in, 092820Z): decided that such a host starts it as `'widget'`, no new value. Media spec §4
+  and §5.3 (*2.2*, compatible); the app does the same with `?hide=ink` (`helperScript`, `C.pen`).
+  Commit `06e0277`, under Unreleased. **Browser checks not run**: this run's permissions refuse
+  `node test/browser/checks.js`; only the parse check ran. Answer: `20261121T094000Z_…_answer.md`.
 - 21 Nov, 10:29: cjt-skills asked which inbox text to copy (093000Z): answered "copy `SKILL (2).md`"
   (the 2.1 text; the other two are older drafts), and that a new text follows the rename.
 - 21 Nov, 10:12: Wake line set to `wake: on message` (Tero's request 085422Z, Claudio's words).
@@ -76,8 +81,12 @@ Updated 21 November 2026, 10:29 Zurich (Claude Code on the Mac, `tero-run dispat
    tell Tero the part is done.
 3. **Tero, after that:** folder to `~/Development/bdlt-tools/bdlt-pdf-viewer` with a link at the old
    path; worker id and skill `bdlt-tools-pdf-viewer`; WORKERS.md, registry, note to users.
-4. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
-5. Not tested on devices: Safari, Firefox, the iPad with Pencil.
+4. **Release 2.2.0** (`bdlt.pen` rule; Unreleased in CHANGELOG) once `test/browser/checks.js` has
+   run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
+   `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
+   `rename-bdlt-pdf-viewer`, merge the two "Unreleased" sections of CHANGELOG.md.
+5. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
+6. Not tested on devices: Safari, Firefox, the iPad with Pencil.
 
 ## Open questions for Claudio
 
@@ -87,6 +96,8 @@ Updated 21 November 2026, 10:29 Zurich (Claude Code on the Mac, `tero-run dispat
 
 - Claudio: the GitLab releases and the two repository renames (runs cannot reach GitLab or GitHub).
   Then Tero: the folder move and the id switch.
+- Claudio or Tero: permission for this worker's runs to run the browser checks (Playwright, a
+  local port, cdnjs), or Claudio runs them once (feedback-needed 094100Z).
 
 ## Wake
 

@@ -12,3 +12,4 @@
 2026-11-21T08:53Z | 2026-11-21T09:12Z | Claude Code on the Mac (tero-run hand) | master (its state commit) + branch rename-bdlt-pdf-viewer | Messages after the dispatcher pause; rename to bdlt-pdf-viewer prepared; GitLab releases and repo renames left to Claudio (runs cannot reach them); folder-move answer to Tero
 2026-11-21T09:07Z | 2026-11-21T09:14Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Wake line "wake: on message"; feedback-needed to Claudio (releases, renames); ack
 2026-11-21T09:27Z | 2026-11-21T09:30Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | cjt-skills answered: copy SKILL (2).md (the 2.1 text); ack
+2026-11-21T09:32Z | 2026-11-21T09:43Z | Claude Code on the Mac (tero-run dispatcher) | 06e0277 + state commit | bdlt.pen 'widget' for hosts without ink (spec 2.2, app with ?hide=ink); answer to widgets and add-in; checks refused, feedback-needed; ack
