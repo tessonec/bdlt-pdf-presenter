@@ -1,9 +1,12 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 15:55 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 21 November 2026, 16:20 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 16:20: widgets put `\bdltwidgetsteps` in `bdltmedia` 1.5.0 (135240Z): step marker on each
+  overlay, widget marker with `id` on step 1, none in handout/`nomedia` mode. Workbench: release design
+  settled, nothing more until Claudio's OK (151500Z). No answer needed; ack only.
 - 21 Nov, 15:55: step marker **agreed** by beamer and widgets (134300Z, 134400Z): `bdltmedia` writes
   it, none in handout mode, `of=` always names an id. Workbench's release design v2 (145000Z) fits:
   four header lines in each `kind: release` message plus `details:` → my own `release.json`
