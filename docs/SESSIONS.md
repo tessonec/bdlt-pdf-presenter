@@ -8,3 +8,4 @@
 2026-11-20T21:58Z | 2026-11-20T22:17Z | claude.ai chat (cloud, linked to the Mac) | 7a9e526 (tag 2.0.0) | Release 2.0.0: one app, BDLT PDF Viewer with presenter mode; one guide deck; rename plan sent to the coordinator
 2026-11-20T22:20Z | 2026-11-20T22:30Z | claude.ai chat (cloud, linked to the Mac) | 13cfb9c (tag 2.0.1) | Release 2.0.1: presenter.html, always in presenter mode, with its own install identity
 2026-11-20T23:40Z | 2026-11-21T00:30Z | claude.ai chat (cloud, linked to the Mac) | 69d4dd4 (tag 2.1.0) | Release 2.1.0: welcome slide, guide on demand, pdf-lib on Save, multi-screen leftovers removed, sizes measured
+2026-11-21T08:19Z | 2026-11-21T08:45Z | claude.ai chat (cloud, linked to the Mac) | b5e9c3a (tag 2.1.1) | Release 2.1.1: welcome buttons of one height; skill to 2.1; TeX Studio informed
