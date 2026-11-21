@@ -1,9 +1,11 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 10:12 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 21 November 2026, 10:29 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 10:29: cjt-skills asked which inbox text to copy (093000Z): answered "copy `SKILL (2).md`"
+  (the 2.1 text; the other two are older drafts), and that a new text follows the rename.
 - 21 Nov, 10:12: Wake line set to `wake: on message` (Tero's request 085422Z, Claudio's words).
   Feedback-needed to Claudio for the GitLab releases and the renames
   (`messages/20261121T091200Z_bdlt-tools-pdf-presenter_to_claudio_feedback-needed.md`).
@@ -68,7 +70,8 @@ Updated 21 November 2026, 10:12 Zurich (Claude Code on the Mac, `tero-run dispat
    times), push; reinstall the app on iPad and Mac from
    `https://tessonec.github.io/bdlt-pdf-viewer/presenter.html` (old Pages address not forwarded).
 2. **This worker, after that:** check both sites and clones; skill's clone and hosted addresses to
-   `bdlt-pdf-viewer` (copy in CJT Milestones `skills-inbox/bdlt-tools-pdf-presenter/`); tell Taller
+   `bdlt-pdf-viewer`: a new text to `skills-inbox/bdlt-tools-pdf-presenter/` and a request to
+   cjt-skills naming it (it copies only what the owner names); tell Taller
    (new address; `?mode=presenter` keeps Reload), `bdlt-doc-widgets`, `bdlt-tools-powerpoint-live`;
    tell Tero the part is done.
 3. **Tero, after that:** folder to `~/Development/bdlt-tools/bdlt-pdf-viewer` with a link at the old
