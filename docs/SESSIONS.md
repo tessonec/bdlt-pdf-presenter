@@ -9,3 +9,4 @@
 2026-11-20T22:20Z | 2026-11-20T22:30Z | claude.ai chat (cloud, linked to the Mac) | 13cfb9c (tag 2.0.1) | Release 2.0.1: presenter.html, always in presenter mode, with its own install identity
 2026-11-20T23:40Z | 2026-11-21T00:30Z | claude.ai chat (cloud, linked to the Mac) | 69d4dd4 (tag 2.1.0) | Release 2.1.0: welcome slide, guide on demand, pdf-lib on Save, multi-screen leftovers removed, sizes measured
 2026-11-21T08:19Z | 2026-11-21T08:45Z | claude.ai chat (cloud, linked to the Mac) | b5e9c3a (tag 2.1.1) | Release 2.1.1: welcome buttons of one height; skill to 2.1; TeX Studio informed
+2026-11-21T08:53Z | 2026-11-21T09:12Z | Claude Code on the Mac (tero-run hand) | master (its state commit) + branch rename-bdlt-pdf-viewer | Messages after the dispatcher pause; rename to bdlt-pdf-viewer prepared; GitLab releases and repo renames left to Claudio (runs cannot reach them); folder-move answer to Tero
