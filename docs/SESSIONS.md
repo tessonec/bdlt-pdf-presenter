@@ -14,3 +14,4 @@
 2026-11-21T09:27Z | 2026-11-21T09:30Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | cjt-skills answered: copy SKILL (2).md (the 2.1 text); ack
 2026-11-21T09:32Z | 2026-11-21T09:43Z | Claude Code on the Mac (tero-run dispatcher) | 06e0277 + state commit | bdlt.pen 'widget' for hosts without ink (spec 2.2, app with ?hide=ink); answer to widgets and add-in; checks refused, feedback-needed; ack
 2026-11-21T09:37Z | 2026-11-21T09:40Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Add-in and cjt-skills answered (bdlt.pen settled, skill copied); ack
+2026-11-21T09:47Z | 2026-11-21T09:49Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Add-in has bdlt.pen in 0.4.1; thread closed; ack

@@ -1,9 +1,11 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 10:43 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 21 November 2026, 10:48 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 21 Nov, 10:48: the PowerPoint add-in has the `bdlt.pen` rule in its 0.4.1 (local, not tagged;
+  094321Z). Thread closed; each side sends a `release` note when it releases.
 - 21 Nov, 10:43: the PowerPoint add-in prefers `'widget'` too (093233Z; decision already sent);
   cjt-skills has copied the 2.1 skill text into `~/Projects/cjt-skills` (093600Z). Answered both.
 - 21 Nov, 10:40: **`bdlt.pen` for hosts without ink** (request of bdlt-doc-widgets for the PowerPoint
