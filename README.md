@@ -317,3 +317,7 @@ organisation:
 
 The site is then at `https://<account>.github.io/bdlt-pdf-presenter/`. After changing `icon.png`, remove the app from the
 iPad's Home Screen and add it again; iPadOS keeps the old icon otherwise.
+
+## Acknowledgements
+
+Supervised by Claudio J. Tessone. Implemented with Claude (Anthropic).

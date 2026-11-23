@@ -19,3 +19,5 @@
 2026-11-21T13:37Z | 2026-11-21T13:42Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Release files: answered Workbench; step-page marker proposed to widgets and beamer; ack
 2026-11-21T14:52Z | 2026-11-21T14:56Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Step marker agreed; release design v2 fits; answered; ack
 2026-11-21T15:18Z | 2026-11-21T15:20Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Widgets: \bdltwidgetsteps in bdltmedia; Workbench settled; ack only
+(The end times of 21 Nov from 09:12Z on were guessed, some ahead of the real time; git has the commit times.)
+2026-11-23T08:28Z | 2026-11-23T08:31Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Not ours (runner); watch lines removed; corrections sent (packed pages need the network, acks, times); README acknowledgements; ack

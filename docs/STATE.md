@@ -1,9 +1,15 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 21 November 2026, 16:20 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 23 November 2026, 09:32 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 23 Nov: woken by the watch line for a runner request that is not ours (082017Z); watch lines removed.
+  **Corrections sent** (`messages/20261123T083000Z_…_to_claudio_feedback-needed.md`): packed pages are
+  **not offline** (PDF.js from cdnjs), as 131500Z wrongly said; access to gitlab.uzh.ch was never
+  tested; tags on the servers unverified; acks of 21 Nov claimed more than was read; message and
+  SESSIONS times of 21 Nov were guessed. README: acknowledgements line (rule 194805Z of 15 Nov).
+  Runner, dispatcher and limits follow old ids now; the Tero app's pins are open (064126Z).
 - 21 Nov, 16:20: widgets put `\bdltwidgetsteps` in `bdltmedia` 1.5.0 (135240Z): step marker on each
   overlay, widget marker with `id` on step 1, none in handout/`nomedia` mode. Workbench: release design
   settled, nothing more until Claudio's OK (151500Z). No answer needed; ack only.
@@ -18,7 +24,8 @@ Updated 21 November 2026, 16:20 Zurich (Claude Code on the Mac, `tero-run dispat
   widgets and beamer (134000Z).
 - 21 Nov, 14:15: **widget → movie** (Claudio via Tero, 130543Z; bdlt-doc-widgets leads): my part sent
   (131500Z). The viewer already plays `frames`/`video`, so an exported widget is just such a marker;
-  plain PDF readers show only posters, links and extra pages; packed pages share everything live.
+  plain PDF readers show posters, links and extra pages (readers not tested); packed pages run the
+  widgets live, but **need the network**.
   Offered: `?page=N` in the address, and a recorder (headless Chromium → PNG frames or MP4).
   Waiting for widgets' plan before building.
 - 21 Nov, 10:48: the PowerPoint add-in has the `bdlt.pen` rule in its 0.4.1 (local, not tagged;
@@ -41,7 +48,7 @@ Updated 21 November 2026, 16:20 Zurich (Claude Code on the Mac, `tero-run dispat
   **`rename-bdlt-pdf-viewer`** (one commit on top of master, docs only; app and deployments use
   relative addresses).
   The GitLab releases (2.1.0, asked in 20261121T080300Z) and the repository renames could not be
-  made: this run's permissions refuse `glab`, the sandbox refuses gitlab.uzh.ch, `gh` is not
+  made: this run's permissions refused `glab` (gitlab.uzh.ch itself not tested), `gh` is not
   installed. Commands for Claudio in `messages/20261121T090500Z_bdlt-tools-pdf-presenter_to_cjt-coordinator_answer.md`,
   with the folder-move answer (234500Z) for Tero.
 - 21 Nov, 09:45: Claudio pushed up to 2.1.0. **2.1.1** (local, not pushed): the welcome slide's two
@@ -121,11 +128,14 @@ Updated 21 November 2026, 16:20 Zurich (Claude Code on the Mac, `tero-run dispat
 
 ## Open questions for Claudio
 
-- None. (Forwarding site: no, Claudio 21 Nov.)
+- An offline option of the packer (PDF.js inside the page)? Asked 23 Nov, 083000Z.
+- (Forwarding site: no, Claudio 21 Nov.)
 
 ## Waiting on
 
-- Claudio: the GitLab releases and the two repository renames (runs cannot reach GitLab or GitHub).
+- Claudio: the push of `master` (everything after `3e864af`; no new tags).
+- Claudio: his OKs on widgets' plan (131400Z) and Workbench's release design (143000Z, 145000Z).
+- Claudio: the GitLab releases and the two repository renames (runs are refused `glab`).
   Then Tero: the folder move and the id switch.
 - Claudio or Tero: permission for this worker's runs to run the browser checks (Playwright, a
   local port, cdnjs), or Claudio runs them once (feedback-needed 094100Z).
@@ -133,9 +143,9 @@ Updated 21 November 2026, 16:20 Zurich (Claude Code on the Mac, `tero-run dispat
 ## Wake
 
 wake: on message
-watch: on cjt-coordinator (the message that the repositories are renamed to bdlt-pdf-viewer)
-watch: on bdlt-doc-widgets (Claudio's OK on the widget-steps plan, 131400Z)
-watch: on cjt-workbench (Claudio's OK on the release design, 143000Z/145000Z)
+
+No watch lines: since 23 Nov the dispatcher follows them, and they wake this worker for every message of
+Tero or Workbench. The renames and both OKs are expected as messages addressed to this worker.
 
 Messages addressed to `bdlt-tools-pdf-presenter` (also `bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`)
 or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's two repository renames.
