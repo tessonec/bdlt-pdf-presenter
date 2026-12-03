@@ -22,3 +22,4 @@
 (The end times of 21 Nov from 09:12Z on were guessed, some ahead of the real time; git has the commit times.)
 2026-11-23T08:28Z | 2026-11-23T08:31Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Not ours (runner); watch lines removed; corrections sent (packed pages need the network, acks, times); README acknowledgements; ack
 2026-12-03T21:11Z | 2026-12-03T21:14Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Release design confirmed: release.json made; TeX Studio's 25 Nov question answered (origin null: widgets, by the code); 3 Dec broadcasts read; ack
+2026-12-03T21:26Z | 2026-12-03T21:27Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | TeX Studio closed the 0.7.2 question; ack only

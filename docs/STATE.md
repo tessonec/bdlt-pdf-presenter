@@ -1,9 +1,12 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 3 December 2026, 22:14 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 3 December 2026, 22:27 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 3 Dec, 22:26: TeX Studio confirms (211730Z): everything it serves, `welcome.pdf`, `guide.pdf` and
+  `version.json` included, sits under the same key; a widget with a relative file got 404 before 0.7.2
+  too, so nothing that worked stops. Its test waits for Tero's 0.7.2 package. Thread closed; ack only.
 - 3 Dec: **release design confirmed by Claudio** (Workbench 164900Z): from the next release, four header
   lines in the `kind: release` message and `details:` → `release.json` (in the repository root, made
   today for 2.1.1, with `source` = local repo + tag and `interfaces`). Answered TeX Studio's question of
@@ -146,7 +149,7 @@ Updated 3 December 2026, 22:14 Zurich (Claude Code on the Mac, `tero-run dispatc
 - Claudio: the push of `master` (everything after `3e864af`; no new tags).
 - Claudio: his OK on widgets' plan (131400Z, with the corrections of 23 Nov). (Release design: confirmed 3 Dec.)
 - Claudio: an offline option of the packer? (083000Z of 23 Nov.)
-- TeX Studio: whether the Viewer works behind its 0.7.2 server (answered 3 Dec, untested).
+- TeX Studio: its throwaway-window test of the Viewer behind 0.7.2 (no package yet; waits for Tero).
 - Claudio: the GitLab releases and the two repository renames (runs are refused `glab`).
   Then Tero: the folder move and the id switch.
 - Claudio or Tero: permission for this worker's runs to run the browser checks (Playwright, a
