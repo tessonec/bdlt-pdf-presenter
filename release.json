@@ -1,0 +1,11 @@
+{
+  "release": "bdlt-tools-pdf-presenter",
+  "name": "BDLT PDF Viewer",
+  "version": "2.1.1",
+  "date": "2026-11-21",
+  "source": { "git": "/Users/tessonec/Projects/bdlt-pdf-presenter", "tag": "2.1.1" },
+  "hosted": "https://tessonec.github.io/bdlt-pdf-presenter/",
+  "interfaces": { "media-spec": "1.7", "embedding": "2.0.0" },
+  "entry": { "app": "public/index.html", "presenter": "public/presenter.html", "packer": "tools/bdlt-pdf-pack.py" },
+  "notes": "Details file of the release design (cjt-workbench, docs/PLAN-releases.md, confirmed by Claudio 3 Dec 2026). Rewritten at every release; 2.1.1 is the latest tag. presenter.html and viewer.html are made by the deployment, not in the tag. interfaces: media-spec is the spec's last marked change in this release; embedding is the release that last changed docs/embedding.md (it has no version of its own)."
+}

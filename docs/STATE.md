@@ -1,9 +1,17 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 23 November 2026, 09:32 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 3 December 2026, 22:14 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 3 Dec: **release design confirmed by Claudio** (Workbench 164900Z): from the next release, four header
+  lines in the `kind: release` message and `details:` → `release.json` (in the repository root, made
+  today for 2.1.1, with `source` = local repo + tag and `interfaces`). Answered TeX Studio's question of
+  25 Nov (unanswered until today): the Viewer uses only the end of its path; widgets have origin `null`
+  but by the spec make no request to its server; a widget loading a relative file would now get 403.
+  Not tested. Read the 3 Dec broadcasts (servers via `bdlt-tools-servers`; worker machinery to
+  Workbench, step by step): nothing for my files. Widgets and beamer (23 Nov) corrected their reader
+  claims too; the widget-steps plan should be tried on `double-spend` in real readers before building.
 - 23 Nov: woken by the watch line for a runner request that is not ours (082017Z); watch lines removed.
   **Corrections sent** (`messages/20261123T083000Z_…_to_claudio_feedback-needed.md`): packed pages are
   **not offline** (PDF.js from cdnjs), as 131500Z wrongly said; access to gitlab.uzh.ch was never
@@ -117,12 +125,14 @@ Updated 23 November 2026, 09:32 Zurich (Claude Code on the Mac, `tero-run dispat
 5. **Widget steps and movies** (plan 131400Z; build after Claudio's OK, asked by widgets): `?page=N`
    (viewer and packed pages; README, `docs/embedding.md`) and skipping step pages by the `type=step`
    marker (media spec, additive; navigation, counter, overview, Save, `goto`; fallback: show them if
-   the widget fails or `of=` matches no widget marker; spec says handouts carry none). The recorder is widgets' (`widgets/tools/bdlt-widget-record.py`), reusing my
+   the widget fails or `of=` matches no widget marker; spec says handouts carry none). Widgets and
+   beamer (23 Nov) ask to try `double-spend` in real readers first. The recorder is widgets' (`widgets/tools/bdlt-widget-record.py`), reusing my
    browser harness `test/browser/checks.js`. Theme 3.6.0 writes the marker.
-6. **Releases** (Workbench's design v2, after Claudio's OK): each `kind: release` message gets the
-   header lines `release:`, `version:`, `action: none|update|rebuild|change`, `details:` → a
-   `release.json` in this folder (version, tag, hosted address, `interfaces`: media spec, embedding).
-   Consumers read `~/Robots/kit/released/<id>/current`.
+6. **Releases** (design confirmed by Claudio, 3 Dec): at every release rewrite `release.json`
+   (version, date, `source` = local repo + tag, hosted address, `interfaces`) and post one
+   `kind: release` message with `release:`, `version:`, `action: none|update|rebuild|change`,
+   `details: ~/Projects/bdlt-pdf-presenter/release.json`. `tero-releases` makes the checkouts in
+   `~/Robots/kit/released/<id>/` once it runs at the dispatcher's tick; readers take `current`.
 7. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
 8. Not tested on devices: Safari, Firefox, the iPad with Pencil.
 
@@ -134,7 +144,9 @@ Updated 23 November 2026, 09:32 Zurich (Claude Code on the Mac, `tero-run dispat
 ## Waiting on
 
 - Claudio: the push of `master` (everything after `3e864af`; no new tags).
-- Claudio: his OKs on widgets' plan (131400Z) and Workbench's release design (143000Z, 145000Z).
+- Claudio: his OK on widgets' plan (131400Z, with the corrections of 23 Nov). (Release design: confirmed 3 Dec.)
+- Claudio: an offline option of the packer? (083000Z of 23 Nov.)
+- TeX Studio: whether the Viewer works behind its 0.7.2 server (answered 3 Dec, untested).
 - Claudio: the GitLab releases and the two repository renames (runs are refused `glab`).
   Then Tero: the folder move and the id switch.
 - Claudio or Tero: permission for this worker's runs to run the browser checks (Playwright, a
