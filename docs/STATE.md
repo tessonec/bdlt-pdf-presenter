@@ -1,9 +1,17 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 14:33 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 15:19 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 15:19: **grants live** (Tero 141612Z, kit `ce8a970`). Playwright installed in
+  `test/browser/node_modules` (git-ignored; `.gitignore` new) with
+  `npm install --prefix test/browser --no-save --cache "$TMPDIR/npm-cache" playwright`, because
+  `~/.npm/_cacache` is not writable. Leading env variables are refused, so `checks.js` takes
+  `--chrome`. **Chrome refuses to start** in the run: "Failed to create socket directory"
+  (ProcessSingleton), exit 21. Exact lines to Workbench (141814Z, its AL). No check ran, so nothing
+  was pushed. Tero's archive rule (134433Z, services on our servers) does not touch the Viewer, which
+  runs on Pages only.
 - 5 Dec, 14:33: Workbench (132747Z): push staged with my controls (`gh`/`glab` refused whole;
   github.com and :22); "master only" and "after the checks" are mine to keep; the ssh key for runs is
   open with Tero. Widgets (132818Z) asked Claudio for a reader test of a 6-page PDF. I answered the
@@ -163,11 +171,11 @@ Updated 5 December 2026, 14:33 Zurich (Claude Code on the Mac, `tero-run dispatc
    tell Tero the part is done.
 3. **Tero, after that:** folder to `~/Development/bdlt-tools/bdlt-pdf-viewer` with a link at the old
    path; worker id and skill `bdlt-tools-pdf-viewer`; WORKERS.md, registry, note to users.
-0. **When the grants are live** (Tero's sync): `.gitignore` with `test/browser/node_modules/`;
-   `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix test/browser --no-save playwright`;
-   `NODE_PATH=test/browser/node_modules BDLT_CHECKS_CHANNEL=chrome node test/browser/checks.js` (one
-   plain command per call); on a Chrome refusal, send Workbench the exact error. Once the checks pass,
-   push master (19+ commits) to both remotes and note it in SESSIONS; then item 4.
+0. **Browser checks in runs:** `node test/browser/checks.js --chrome` (Playwright already in
+   `test/browser/node_modules`; reinstall with `--cache "$TMPDIR/npm-cache"`). Blocked by Chrome's
+   start in the sandbox (Workbench's AL, my 141814Z). Once the checks pass, push master (22+ commits)
+   to both remotes and note it in SESSIONS; the push also needs a key a run can reach (open with Tero).
+   Then item 4.
 4. **Release 2.2.0** (`bdlt.pen` rule; Unreleased in CHANGELOG) once `test/browser/checks.js` has
    run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
    `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
@@ -206,9 +214,8 @@ everything"):
 ## Waiting on
 
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
-- Tero: applying Workbench's staged `2026-12-05-pdf-viewer/` (R and push; granted by Claudio, 5 Dec)
-  and `tero-workers sync`. Then still open: Chrome starting in a run's sandbox (Workbench's AL) and
-  the ssh key for the push.
+- Workbench: Chrome starting in a run's sandbox (its AL; my exact error 141814Z). Tero: the ssh key
+  for a run's push. (R and the push grant are live since 5 Dec, kit `ce8a970`.)
 - bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
   Claudio does the reader test (widgets 132818Z, `steps-reader-test.pdf`); then widgets builds,
   then my part.

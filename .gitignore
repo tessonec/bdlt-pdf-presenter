@@ -1,0 +1,4 @@
+# Playwright for the browser checks, installed locally (test/browser/checks.js); never committed
+test/browser/node_modules/
+test/browser/package.json
+test/browser/package-lock.json
