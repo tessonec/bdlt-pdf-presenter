@@ -4,7 +4,9 @@
 //   node test/browser/checks.js            (from the repository root)
 //
 // Needs Node 18+, the package `playwright` (global or local) and its Chromium, a free local port,
-// and the network for cdnjs (PDF.js, pdf-lib) and Google Fonts. Builds what the deployment builds
+// and the network for cdnjs (PDF.js, pdf-lib) and Google Fonts. The port is 18093 on 127.0.0.1
+// (BDLT_CHECKS_PORT=<n>, or 0 for any free one); BDLT_CHECKS_CHANNEL=chrome uses the installed
+// Google Chrome instead of Playwright's Chromium. Builds what the deployment builds
 // (viewer.html) and what the packer writes into a scratch folder; changes nothing in the repository.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { execFileSync } = require('child_process');
@@ -50,9 +52,12 @@ let failed = 0;
 const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + what + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!cond) failed++; };
 
 (async () => {
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  // a fixed port, so a sandbox can grant the browser's connection by port (Workbench, 5 Dec)
+  const PORT = process.env.BDLT_CHECKS_PORT !== undefined ? Number(process.env.BDLT_CHECKS_PORT) : 18093;
+  await new Promise((r, j) => { server.once('error', j); server.listen(PORT, '127.0.0.1', r); });
   const BASE = `http://127.0.0.1:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const CHANNEL = process.env.BDLT_CHECKS_CHANNEL;
+  const browser = await chromium.launch(CHANNEL ? { channel: CHANNEL } : {});
   const newPage = async (url, vp = { width: 1280, height: 800 }) => {
     const p = await browser.newPage({ viewport: vp }); p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));

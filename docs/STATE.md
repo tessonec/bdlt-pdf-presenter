@@ -1,9 +1,16 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 12:43 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 13:04 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 13:04: **debriefing clean-up** (Tero 114803Z). Six lines for Claudio became five questions,
+  each with a proposed answer, three marked (blocks). The browser checks moved to Workbench, and the
+  offline-packer question was listed twice. I withdrew my three old feedback-needed messages
+  (091200Z, 094100Z of 21 Nov; 083000Z of 23 Nov) in a note to the coordinator; STATE now carries
+  their open items. Workbench (115523Z): my request is PERMS-PENDING R; it recommends the installed
+  Chrome and asked for a fixed port. `test/browser/checks.js` now listens on 127.0.0.1:18093
+  (`BDLT_CHECKS_PORT`, 0 = any) and takes `BDLT_CHECKS_CHANNEL=chrome`. Only `node --check` was run.
 - 5 Dec, 12:43: two decisions of Claudio (Tero, to all). **Push rule** (102059Z): pushes to private
   gitlab.uzh.ch repos without asking once tests pass. Mine still go to Claudio: the push list names
   GitHub too, and a push of master deploys Pages (CLAUDE.md says so now). **Permissions** (102404Z):
@@ -122,7 +129,8 @@ Updated 5 December 2026, 12:43 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 ## Next
 
-1. **Claudio** (commands in the 090500Z message): GitLab releases 2.1.0 and 2.1.1 with `glab`;
+1. **Claudio** (open questions 1 to 3 below; commands in the 090500Z message): GitLab releases
+   2.1.0 and 2.1.1 with `glab` unless he drops them;
    rename both repositories to `bdlt-pdf-viewer` on the web; then `git merge --ff-only
    rename-bdlt-pdf-viewer`, new remotes (also repairs the push list, which names each server three
    times), push; reinstall the app on iPad and Mac from
@@ -157,21 +165,32 @@ Updated 5 December 2026, 12:43 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 ## Open questions for Claudio
 
-- An offline option of the packer (PDF.js inside the page)? Asked 23 Nov, 083000Z.
-- (Forwarding site: no, Claudio 21 Nov.)
+Cleaned for the debriefing of 5 Dec (Tero 114803Z): one line each, with a proposed answer.
+
+1. **(blocks)** Pushing `master` (16 commits after `3e864af`, with the untested `bdlt.pen` change):
+   it goes to GitHub too (public) and deploys both Pages sites, so the rule of 5 Dec does not cover it.
+   Proposed: once the browser checks pass, this worker pushes master and its tags to both remotes
+   itself, from then on after every passing check (that is how the app is published).
+2. **(blocks)** Renaming both repositories to `bdlt-pdf-viewer` (decided 20 Nov, web settings only).
+   Proposed: you rename them on GitHub and GitLab; this worker then merges `rename-bdlt-pdf-viewer`,
+   fixes the remotes, pushes (under 1) and tells the others; Tero moves the folder and switches the id.
+3. GitLab release pages for 2.1.0 and 2.1.1. Proposed: none; the tags, `CHANGELOG.md` and the
+   Milestones release message (design of 3 Dec) are the record.
+4. **(blocks)** Widgets' plan for step pages and movies (131400Z, corrected 23 Nov). Proposed: OK;
+   this worker builds `?page=N` and the `type=step` skipping after `double-spend` has been tried in
+   real readers.
+5. An offline option of the packer (PDF.js inside the page, larger file). Proposed: no, not now;
+   packed pages say they need the network, and this is revisited if a lecture needs one.
+
+(Forwarding site: no, Claudio 21 Nov.)
 
 ## Waiting on
 
-- Claudio: the push of `master` (everything after `3e864af`; no new tags). The push rule of 5 Dec
-  (Tero 102059Z: private gitlab.uzh.ch repos without asking, once tests pass) does not free it: the
-  push list also names GitHub (public), and every push of master deploys both Pages sites (point 3:
-  public and deploys still ask). The `bdlt.pen` change in it has not passed the browser checks either.
-- Claudio: his OK on widgets' plan (131400Z, with the corrections of 23 Nov). (Release design: confirmed 3 Dec.)
-- Claudio: an offline option of the packer? (083000Z of 23 Nov.)
+- Claudio: the five items above.
+- waiting: Workbench's PERMS-PENDING R (browser checks; request 114303Z; fixed port 18093 and
+  `BDLT_CHECKS_CHANNEL=chrome` added to the checks for it).
 - TeX Studio: its throwaway-window test of the Viewer behind 0.7.2 (no package yet; waits for Tero).
-- Claudio: the GitLab releases and the two repository renames (runs are refused `glab`).
-  Then Tero: the folder move and the id switch.
-- waiting: Workbench's PERMS-PENDING (browser checks; request 20261205T114303Z).
+- Tero, after the renames: the folder move and the id switch.
 
 ## Wake
 
