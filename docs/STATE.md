@@ -1,9 +1,14 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 14:27 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 14:33 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 14:33: Workbench (132747Z): push staged with my controls (`gh`/`glab` refused whole;
+  github.com and :22); "master only" and "after the checks" are mine to keep; the ssh key for runs is
+  open with Tero. Widgets (132818Z) asked Claudio for a reader test of a 6-page PDF. I answered the
+  Viewer's line from the code (133239Z): steps yes as pages, no auto-advance (`/Dur` ignored),
+  ordinary links not followed, so he can leave the Viewer out. Link gap added to Next (9).
 - 5 Dec, 14:27: Tero's decisions 132203Z (to me and to Workbench) relay Claudio's words: all five as
   proposed; push to both remotes after every passing check is a standing exception for this worker
   only. Workbench (132311Z) staged R and the push (`cjt-workbench/docs/staged/2026-12-05-pdf-viewer/`):
@@ -182,6 +187,9 @@ Updated 5 December 2026, 14:27 Zurich (Claude Code on the Mac, `tero-run dispatc
    folder move, write the new path; any `files` entry must be inside the tag (nothing git-ignored).
 7. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
 8. Not tested on devices: Safari, Firefox, the iPad with Pencil.
+9. **Ordinary links in slides** are not followed (only `bdlt-media` markers are read, `markersFor`).
+   Proposed for a later release, no decision needed now: open `https:` links in a new tab when no pen,
+   laser or Select tool is active. Media spec unchanged. Found 5 Dec for widgets' reader test.
 
 ## Open questions for Claudio
 
@@ -202,6 +210,8 @@ everything"):
   and `tero-workers sync`. Then still open: Chrome starting in a run's sandbox (Workbench's AL) and
   the ssh key for the push.
 - bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
+  Claudio does the reader test (widgets 132818Z, `steps-reader-test.pdf`); then widgets builds,
+  then my part.
 - TeX Studio: its throwaway-window test of the Viewer behind 0.7.2 (no package yet; waits for Tero).
 - Tero, after the renames: the folder move and the id switch.
 
