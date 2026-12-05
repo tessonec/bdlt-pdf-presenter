@@ -1,9 +1,14 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 3 December 2026, 22:27 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 02:08 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 02:08: Workbench (005500Z): the dispatcher builds release checkouts at its ticks; `git` in
+  `release.json` must be a local repository path (`git -C <path> archive <tag>`, no clone) and every
+  `files` entry must lie inside the checkout. Mine is fine as it is (local path, tag 2.1.1 exists
+  here, no `files`); 2.2.0 carries the four lines. Read the slides 0.7.3 release (to `all`, for slide
+  workers) and Servers' statuses (headers). Ack only.
 - 3 Dec, 22:26: TeX Studio confirms (211730Z): everything it serves, `welcome.pdf`, `guide.pdf` and
   `version.json` included, sits under the same key; a widget with a relative file got 404 before 0.7.2
   too, so nothing that worked stops. Its test waits for Tero's 0.7.2 package. Thread closed; ack only.
@@ -135,7 +140,9 @@ Updated 3 December 2026, 22:27 Zurich (Claude Code on the Mac, `tero-run dispatc
    (version, date, `source` = local repo + tag, hosted address, `interfaces`) and post one
    `kind: release` message with `release:`, `version:`, `action: none|update|rebuild|change`,
    `details: ~/Projects/bdlt-pdf-presenter/release.json`. `tero-releases` makes the checkouts in
-   `~/Robots/kit/released/<id>/` once it runs at the dispatcher's tick; readers take `current`.
+   `~/Robots/kit/released/<id>/` at the dispatcher's ticks (running since 5 Dec); readers take
+   `current`. `source.git` must be the local repository path (archived, never cloned): after Tero's
+   folder move, write the new path; any `files` entry must be inside the tag (nothing git-ignored).
 7. If `~/Projects/bdlt-beamer-media` moves: change the `BDLT_REPO` default of the guide-deck builds.
 8. Not tested on devices: Safari, Firefox, the iPad with Pencil.
 
