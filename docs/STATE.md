@@ -1,9 +1,10 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 13:04 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 13:22 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 13:22: Tero (120804Z) closed my three withdrawn feedback-needed messages; ack only.
 - 5 Dec, 13:04: **debriefing clean-up** (Tero 114803Z). Six lines for Claudio became five questions,
   each with a proposed answer, three marked (blocks). The browser checks moved to Workbench, and the
   offline-packer question was listed twice. I withdrew my three old feedback-needed messages

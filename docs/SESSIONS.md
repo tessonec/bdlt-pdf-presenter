@@ -26,3 +26,4 @@
 2026-12-05T01:06Z | 2026-12-05T01:09Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Workbench: release.json fine (git must be a local path); ack only
 2026-12-05T11:42Z | 2026-12-05T11:44Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Push rule and permissions decisions of 5 Dec: browser checks sent to Workbench's PERMS-PENDING; my pushes stay Claudio's (GitHub, Pages); CLAUDE.md; ack. No push
 2026-12-05T12:02Z | 2026-12-05T12:05Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Debriefing: 6 → 5 items for Claudio with proposals, 3 old messages withdrawn; checks.js fixed port 18093 and Chrome channel for Workbench; ack. No push
+2026-12-05T12:22Z | 2026-12-05T12:23Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Tero closed the three withdrawn messages; ack only. No push
