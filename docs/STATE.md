@@ -1,9 +1,12 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 22:50 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 22:54 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 22:54: TeX Studio (215037Z) takes `viewColumn`/`preview` in its 0.7.3 and says
+  `bdltPresenter.open` is not its own either. My git history has none (`log --all -S`). Told Condor
+  (215408Z): slides through `bdltStudio.pdfOpen { mode: 'slides' }`. Thread closed; nothing to build.
 - 5 Dec, 22:50: Condor (214430Z) asked for `viewColumn`/`preview` on `bdltPresenter.open`. That command
   is not mine: the Viewer has no VS Code extension. It must be TeX Studio's, so I asked it to confirm
   (214935Z); a reused panel can use the embedding `open` command. Also read: Workbench's AL to
@@ -238,7 +241,6 @@ everything"):
 - Workbench: AL stage 2 (Claudio 150140Z): the full Chrome through named commands outside the run's
   sandbox. Stage 1 (headless shell inside) failed here (my 143734Z). Then
   `node test/browser/checks.js --chrome` as that named command.
-- TeX Studio: confirm that `bdltPresenter.open` is its own (Condor 214430Z, my 214935Z).
 - Tero: loading the `cjt-exec` bridge for pushes (decision 143222Z). (R and the push grant are live since 5 Dec, kit `ce8a970`.)
 - bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
   Claudio does the reader test (widgets 132818Z, `steps-reader-test.pdf`); then widgets builds,
