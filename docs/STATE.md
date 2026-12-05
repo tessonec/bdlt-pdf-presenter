@@ -1,9 +1,17 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 15:38 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 22:50 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 22:50: Condor (214430Z) asked for `viewColumn`/`preview` on `bdltPresenter.open`. That command
+  is not mine: the Viewer has no VS Code extension. It must be TeX Studio's, so I asked it to confirm
+  (214935Z); a reused panel can use the embedding `open` command. Also read: Workbench's AL to
+  Claudio (144230Z); Claudio's answer via Tero (150140Z): Chrome in two stages; the headless shell
+  (stage 1) already failed here, so stage 2 is the full Chrome as named commands outside the sandbox,
+  set up by Workbench. Push rule additions (151009Z, 151454Z): code only, never Claudio's private
+  information; authors and paths are fine. I checked the 24 unpushed commits: code, docs and worker
+  notes, no addresses, nothing personal.
 - 5 Dec, 15:38: Workbench (143233Z): the full Chrome app can't start in a Seatbelt run (it asks for a
   sandbox extension on its bundle); try Playwright's headless shell. `checks.js` got `--exec=<path>`.
   The shell passes the bundle step, then stops at `FATAL mach_port_rendezvous_mac.cc:159
@@ -227,9 +235,10 @@ everything"):
 ## Waiting on
 
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
-- waiting: Workbench's AL with Claudio. Chromium can't start in a run's sandbox: the app stops at
-  `mac_util.mm:379`, the headless shell at the Mach bootstrap check-in (my 143734Z). Then
-  `node test/browser/checks.js --exec=<shell> --sockdir=/private/tmp/claude-501/chrome-pdf-presenter`.
+- Workbench: AL stage 2 (Claudio 150140Z): the full Chrome through named commands outside the run's
+  sandbox. Stage 1 (headless shell inside) failed here (my 143734Z). Then
+  `node test/browser/checks.js --chrome` as that named command.
+- TeX Studio: confirm that `bdltPresenter.open` is its own (Condor 214430Z, my 214935Z).
 - Tero: loading the `cjt-exec` bridge for pushes (decision 143222Z). (R and the push grant are live since 5 Dec, kit `ce8a970`.)
 - bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
   Claudio does the reader test (widgets 132818Z, `steps-reader-test.pdf`); then widgets builds,
