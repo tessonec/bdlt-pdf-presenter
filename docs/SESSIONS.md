@@ -24,3 +24,4 @@
 2026-12-03T21:11Z | 2026-12-03T21:14Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Release design confirmed: release.json made; TeX Studio's 25 Nov question answered (origin null: widgets, by the code); 3 Dec broadcasts read; ack
 2026-12-03T21:26Z | 2026-12-03T21:27Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | TeX Studio closed the 0.7.2 question; ack only
 2026-12-05T01:06Z | 2026-12-05T01:09Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Workbench: release.json fine (git must be a local path); ack only
+2026-12-05T11:42Z | 2026-12-05T11:44Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Push rule and permissions decisions of 5 Dec: browser checks sent to Workbench's PERMS-PENDING; my pushes stay Claudio's (GitHub, Pages); CLAUDE.md; ack. No push

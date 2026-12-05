@@ -14,6 +14,10 @@ Where the work stands: `docs/STATE.md`. Coordination: CJT Milestones `messages/`
 ## Standing rules
 
 - Commit locally; **Claudio pushes** (GitLab `bdlt/bdlt-pdf-presenter` and GitHub). Never push.
+  The push rule of 5 Dec (private gitlab.uzh.ch repos without asking) does not apply here: the push
+  list names GitHub (public), and every push of master deploys both Pages sites.
+- Permission or access for this worker's runs: a `request` to `cjt-workbench` (exact change and
+  control), not a question to Claudio (decision of 5 Dec).
 - Tags are annotated and without `v` (`1.7.0`). Releases are this worker's to decide and announce
   (coordinator, 17 Nov); pushing and GitLab releases only on Claudio's OK.
 - Never modify `~/Projects/bdlt-beamer-media`: read it only (theme and logos for the guide decks).

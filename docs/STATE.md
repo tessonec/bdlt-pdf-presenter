@@ -1,9 +1,18 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 02:08 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 12:43 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 12:43: two decisions of Claudio (Tero, to all). **Push rule** (102059Z): pushes to private
+  gitlab.uzh.ch repos without asking once tests pass. Mine still go to Claudio: the push list names
+  GitHub too, and a push of master deploys Pages (CLAUDE.md says so now). **Permissions** (102404Z):
+  every access request goes to Workbench's `docs/PERMS-PENDING.md`. At Workbench's request (113600Z)
+  I sent the browser checks as an exact change with a control (114303Z): the `playwright` package is
+  not installed (`npm root -g` has only corepack and npm). Chromium 1234 is in
+  `~/Library/Caches/ms-playwright` (from a scratch install now gone). Proposed: `npm install --prefix
+  test/browser --no-save playwright` (registry.npmjs.org), the cached Chromium, a loopback port, and
+  cdnjs plus Google Fonts.
 - 5 Dec, 02:08: Workbench (005500Z): the dispatcher builds release checkouts at its ticks; `git` in
   `release.json` must be a local repository path (`git -C <path> archive <tag>`, no clone) and every
   `files` entry must lie inside the checkout. Mine is fine as it is (local path, tag 2.1.1 exists
@@ -153,14 +162,16 @@ Updated 5 December 2026, 02:08 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 ## Waiting on
 
-- Claudio: the push of `master` (everything after `3e864af`; no new tags).
+- Claudio: the push of `master` (everything after `3e864af`; no new tags). The push rule of 5 Dec
+  (Tero 102059Z: private gitlab.uzh.ch repos without asking, once tests pass) does not free it: the
+  push list also names GitHub (public), and every push of master deploys both Pages sites (point 3:
+  public and deploys still ask). The `bdlt.pen` change in it has not passed the browser checks either.
 - Claudio: his OK on widgets' plan (131400Z, with the corrections of 23 Nov). (Release design: confirmed 3 Dec.)
 - Claudio: an offline option of the packer? (083000Z of 23 Nov.)
 - TeX Studio: its throwaway-window test of the Viewer behind 0.7.2 (no package yet; waits for Tero).
 - Claudio: the GitLab releases and the two repository renames (runs are refused `glab`).
   Then Tero: the folder move and the id switch.
-- Claudio or Tero: permission for this worker's runs to run the browser checks (Playwright, a
-  local port, cdnjs), or Claudio runs them once (feedback-needed 094100Z).
+- waiting: Workbench's PERMS-PENDING (browser checks; request 20261205T114303Z).
 
 ## Wake
 
