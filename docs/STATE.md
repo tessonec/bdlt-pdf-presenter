@@ -1,9 +1,15 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 13:22 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 14:22 Zurich (Claude Code on the Mac, `tero-run hand`, with Claudio).
 
 ## Last done
 
+- 5 Dec, 14:22: **Claudio agreed to all five proposals** ("I would agree with everything"). On the
+  push: "PDF Viewer by construction has one instance that goes to public repos. So as long as the
+  tests are passed, I do not see any difficulty on granting that option". CLAUDE.md rewritten: push
+  after passing checks; no GitLab release pages. The only blocker left is the two renames, which need
+  him at the computer. Told Tero, widgets and beamer (note 132214Z); asked Workbench for the push
+  grant (request 132215Z).
 - 5 Dec, 13:22: Tero (120804Z) closed my three withdrawn feedback-needed messages; ack only.
 - 5 Dec, 13:04: **debriefing clean-up** (Tero 114803Z). Six lines for Claudio became five questions,
   each with a proposed answer, three marked (blocks). The browser checks moved to Workbench, and the
@@ -130,13 +136,14 @@ Updated 5 December 2026, 13:22 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 ## Next
 
-1. **Claudio** (open questions 1 to 3 below; commands in the 090500Z message): GitLab releases
-   2.1.0 and 2.1.1 with `glab` unless he drops them;
-   rename both repositories to `bdlt-pdf-viewer` on the web; then `git merge --ff-only
-   rename-bdlt-pdf-viewer`, new remotes (also repairs the push list, which names each server three
-   times), push; reinstall the app on iPad and Mac from
+1. **Claudio, at the computer:** rename both repositories to `bdlt-pdf-viewer` on the web (GitHub ›
+   Settings › Repository name; GitLab › Settings › General › Advanced › Change path, and the name).
+   Reinstall the app on iPad and Mac from
    `https://tessonec.github.io/bdlt-pdf-viewer/presenter.html` (old Pages address not forwarded).
-2. **This worker, after that:** check both sites and clones; skill's clone and hosted addresses to
+   No GitLab release pages (Claudio, 5 Dec).
+2. **This worker, after that:** `git merge --ff-only rename-bdlt-pdf-viewer`, new remotes (also
+   repairs the push list, which names each server three times), push once the checks pass (push
+   rule in CLAUDE.md); check both sites and clones; skill's clone and hosted addresses to
    `bdlt-pdf-viewer`: send cjt-skills the changes as old text → new text in a message body (its
    rule of 21 Nov; the 2.1 text is in `~/Projects/cjt-skills` since 21 Nov, upload to claude.ai is
    Claudio's); tell Taller
@@ -148,7 +155,7 @@ Updated 5 December 2026, 13:22 Zurich (Claude Code on the Mac, `tero-run dispatc
    run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
    `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
    `rename-bdlt-pdf-viewer`, merge the two "Unreleased" sections of CHANGELOG.md.
-5. **Widget steps and movies** (plan 131400Z; build after Claudio's OK, asked by widgets): `?page=N`
+5. **Widget steps and movies** (plan 131400Z; **OK by Claudio, 5 Dec**): `?page=N`
    (viewer and packed pages; README, `docs/embedding.md`) and skipping step pages by the `type=step`
    marker (media spec, additive; navigation, counter, overview, Save, `goto`; fallback: show them if
    the widget fails or `of=` matches no widget marker; spec says handouts carry none). Widgets and
@@ -166,30 +173,22 @@ Updated 5 December 2026, 13:22 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 ## Open questions for Claudio
 
-Cleaned for the debriefing of 5 Dec (Tero 114803Z): one line each, with a proposed answer.
-
-1. **(blocks)** Pushing `master` (16 commits after `3e864af`, with the untested `bdlt.pen` change):
-   it goes to GitHub too (public) and deploys both Pages sites, so the rule of 5 Dec does not cover it.
-   Proposed: once the browser checks pass, this worker pushes master and its tags to both remotes
-   itself, from then on after every passing check (that is how the app is published).
-2. **(blocks)** Renaming both repositories to `bdlt-pdf-viewer` (decided 20 Nov, web settings only).
-   Proposed: you rename them on GitHub and GitLab; this worker then merges `rename-bdlt-pdf-viewer`,
-   fixes the remotes, pushes (under 1) and tells the others; Tero moves the folder and switches the id.
-3. GitLab release pages for 2.1.0 and 2.1.1. Proposed: none; the tags, `CHANGELOG.md` and the
-   Milestones release message (design of 3 Dec) are the record.
-4. **(blocks)** Widgets' plan for step pages and movies (131400Z, corrected 23 Nov). Proposed: OK;
-   this worker builds `?page=N` and the `type=step` skipping after `double-spend` has been tried in
-   real readers.
-5. An offline option of the packer (PDF.js inside the page, larger file). Proposed: no, not now;
-   packed pages say they need the network, and this is revisited if a lecture needs one.
+None. All five of the debriefing were answered by Claudio on 5 Dec ("I would agree with
+everything"):
+1. Push: this worker pushes master and tags to both remotes once the browser checks pass (CLAUDE.md).
+2. Renames: he does them on the web, when back at the computer (Next 1).
+3. No GitLab release pages for 2.1.0 and 2.1.1, nor later.
+4. Widgets' plan: OK; built after `double-spend` has been tried in real readers.
+5. Offline packer: no, not now; revisited if a lecture needs one.
 
 (Forwarding site: no, Claudio 21 Nov.)
 
 ## Waiting on
 
-- Claudio: the five items above.
+- Claudio, at the computer: the two repository renames (the only blocker he sees).
 - waiting: Workbench's PERMS-PENDING R (browser checks; request 114303Z; fixed port 18093 and
-  `BDLT_CHECKS_CHANNEL=chrome` added to the checks for it).
+  `BDLT_CHECKS_CHANNEL=chrome` added to the checks for it) and the push grant (request 132215Z).
+- bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
 - TeX Studio: its throwaway-window test of the Viewer behind 0.7.2 (no package yet; waits for Tero).
 - Tero, after the renames: the folder move and the id switch.
 
@@ -198,7 +197,8 @@ Cleaned for the debriefing of 5 Dec (Tero 114803Z): one line each, with a propos
 wake: on message
 
 No watch lines: since 23 Nov the dispatcher follows them, and they wake this worker for every message of
-Tero or Workbench. The renames and both OKs are expected as messages addressed to this worker.
+Tero or Workbench. The renames, Workbench's grants and the readers' test of `double-spend` are
+expected as messages addressed to this worker.
 
 Messages addressed to `bdlt-tools-pdf-presenter` (also `bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`)
 or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's two repository renames.

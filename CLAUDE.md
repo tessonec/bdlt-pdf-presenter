@@ -13,13 +13,16 @@ Where the work stands: `docs/STATE.md`. Coordination: CJT Milestones `messages/`
 
 ## Standing rules
 
-- Commit locally; **Claudio pushes** (GitLab `bdlt/bdlt-pdf-presenter` and GitHub). Never push.
-  The push rule of 5 Dec (private gitlab.uzh.ch repos without asking) does not apply here: the push
-  list names GitHub (public), and every push of master deploys both Pages sites.
+- **Push** (Claudio, 5 Dec): once `test/browser/checks.js` has passed, this worker pushes master
+  and its tags to both remotes itself (GitLab `bdlt/bdlt-pdf-presenter` and GitHub, public), which
+  deploys both Pages sites. His reason: the Viewer by construction has one instance on public repos.
+  Never push untested commits; no force-push, no deleting branches or tags. Note each push in
+  SESSIONS. Until Workbench's grant lets runs push, the push waits.
 - Permission or access for this worker's runs: a `request` to `cjt-workbench` (exact change and
   control), not a question to Claudio (decision of 5 Dec).
 - Tags are annotated and without `v` (`1.7.0`). Releases are this worker's to decide and announce
-  (coordinator, 17 Nov); pushing and GitLab releases only on Claudio's OK.
+  (coordinator, 17 Nov). No GitLab release pages (Claudio, 5 Dec): the tags, `CHANGELOG.md` and
+  the Milestones release message are the record.
 - Never modify `~/Projects/bdlt-beamer-media`: read it only (theme and logos for the guide decks).
 - The three files in `test/media/` named `beamer-example-deck-*` stay uncommitted (Claudio's instruction).
 - Nothing is deleted without Claudio. Anything of another project goes as a message to its owner.
