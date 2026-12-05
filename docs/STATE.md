@@ -1,9 +1,15 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 15:19 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 15:28 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 15:28: Workbench (142311Z): Chrome's socket goes where `MAC_CHROMIUM_TMPDIR` points. `checks.js`
+  now has `--sockdir=<folder>`, which sets it. With
+  `--chrome --sockdir=/private/tmp/claude-501/chrome-pdf-presenter` the socket error is gone. Chrome
+  now stops at `FATAL:base/mac/mac_util.mm:379 Check failed: . : Operation not permitted` (SIGTRAP).
+  New lines to Workbench (142727Z); its next suspect is `sandbox_extension_issue_file_to_process`
+  (AL). No check ran; no push.
 - 5 Dec, 15:19: **grants live** (Tero 141612Z, kit `ce8a970`). Playwright installed in
   `test/browser/node_modules` (git-ignored; `.gitignore` new) with
   `npm install --prefix test/browser --no-save --cache "$TMPDIR/npm-cache" playwright`, because
@@ -171,7 +177,8 @@ Updated 5 December 2026, 15:19 Zurich (Claude Code on the Mac, `tero-run dispatc
    tell Tero the part is done.
 3. **Tero, after that:** folder to `~/Development/bdlt-tools/bdlt-pdf-viewer` with a link at the old
    path; worker id and skill `bdlt-tools-pdf-viewer`; WORKERS.md, registry, note to users.
-0. **Browser checks in runs:** `node test/browser/checks.js --chrome` (Playwright already in
+0. **Browser checks in runs:** `node test/browser/checks.js --chrome
+   --sockdir=/private/tmp/claude-501/chrome-pdf-presenter` (Playwright already in
    `test/browser/node_modules`; reinstall with `--cache "$TMPDIR/npm-cache"`). Blocked by Chrome's
    start in the sandbox (Workbench's AL, my 141814Z). Once the checks pass, push master (22+ commits)
    to both remotes and note it in SESSIONS; the push also needs a key a run can reach (open with Tero).
@@ -214,7 +221,8 @@ everything"):
 ## Waiting on
 
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
-- Workbench: Chrome starting in a run's sandbox (its AL; my exact error 141814Z). Tero: the ssh key
+- Workbench: Chrome starting in a run's sandbox (its AL; socket solved, now `mac_util.mm:379`,
+  my 142727Z). Tero: the ssh key
   for a run's push. (R and the push grant are live since 5 Dec, kit `ce8a970`.)
 - bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
   Claudio does the reader test (widgets 132818Z, `steps-reader-test.pdf`); then widgets builds,
