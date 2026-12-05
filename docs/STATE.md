@@ -1,9 +1,16 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 15:28 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 5 December 2026, 15:38 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 15:38: Workbench (143233Z): the full Chrome app can't start in a Seatbelt run (it asks for a
+  sandbox extension on its bundle); try Playwright's headless shell. `checks.js` got `--exec=<path>`.
+  The shell passes the bundle step, then stops at `FATAL mach_port_rendezvous_mac.cc:159
+  bootstrap_check_in … Permission denied (1100)`: the sandbox refuses Chromium's Mach registration.
+  Lines to Workbench (143734Z); AL goes to Claudio through Workbench. Tero's 143222Z (to Casamia, me
+  in cc): runs push through `cjt-exec` with Claudio's keys, github.com for this worker only, once the
+  bridge is loaded. No check ran; no push.
 - 5 Dec, 15:28: Workbench (142311Z): Chrome's socket goes where `MAC_CHROMIUM_TMPDIR` points. `checks.js`
   now has `--sockdir=<folder>`, which sets it. With
   `--chrome --sockdir=/private/tmp/claude-501/chrome-pdf-presenter` the socket error is gone. Chrome
@@ -177,12 +184,11 @@ Updated 5 December 2026, 15:28 Zurich (Claude Code on the Mac, `tero-run dispatc
    tell Tero the part is done.
 3. **Tero, after that:** folder to `~/Development/bdlt-tools/bdlt-pdf-viewer` with a link at the old
    path; worker id and skill `bdlt-tools-pdf-viewer`; WORKERS.md, registry, note to users.
-0. **Browser checks in runs:** `node test/browser/checks.js --chrome
+0. **Browser checks in runs:** `node test/browser/checks.js --exec=<headless shell or Chrome>
    --sockdir=/private/tmp/claude-501/chrome-pdf-presenter` (Playwright already in
-   `test/browser/node_modules`; reinstall with `--cache "$TMPDIR/npm-cache"`). Blocked by Chrome's
-   start in the sandbox (Workbench's AL, my 141814Z). Once the checks pass, push master (22+ commits)
-   to both remotes and note it in SESSIONS; the push also needs a key a run can reach (open with Tero).
-   Then item 4.
+   `test/browser/node_modules`; reinstall with `--cache "$TMPDIR/npm-cache"`). Blocked by Chromium's
+   start in the sandbox (Workbench's AL, my 143734Z). Once the checks pass, push master (24+ commits)
+   to both remotes through `cjt-exec` (Tero 143222Z) and note it in SESSIONS. Then item 4.
 4. **Release 2.2.0** (`bdlt.pen` rule; Unreleased in CHANGELOG) once `test/browser/checks.js` has
    run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
    `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
@@ -221,9 +227,10 @@ everything"):
 ## Waiting on
 
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
-- Workbench: Chrome starting in a run's sandbox (its AL; socket solved, now `mac_util.mm:379`,
-  my 142727Z). Tero: the ssh key
-  for a run's push. (R and the push grant are live since 5 Dec, kit `ce8a970`.)
+- waiting: Workbench's AL with Claudio. Chromium can't start in a run's sandbox: the app stops at
+  `mac_util.mm:379`, the headless shell at the Mach bootstrap check-in (my 143734Z). Then
+  `node test/browser/checks.js --exec=<shell> --sockdir=/private/tmp/claude-501/chrome-pdf-presenter`.
+- Tero: loading the `cjt-exec` bridge for pushes (decision 143222Z). (R and the push grant are live since 5 Dec, kit `ce8a970`.)
 - bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
   Claudio does the reader test (widgets 132818Z, `steps-reader-test.pdf`); then widgets builds,
   then my part.

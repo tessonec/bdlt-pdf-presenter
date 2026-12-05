@@ -7,7 +7,8 @@
 // and the network for cdnjs (PDF.js, pdf-lib) and Google Fonts. The port is 18093 on 127.0.0.1
 // (BDLT_CHECKS_PORT=<n>, or 0 for any free one); `--chrome` (or BDLT_CHECKS_CHANNEL=chrome) uses
 // the installed Google Chrome instead of Playwright's Chromium; `--sockdir=<folder>` puts Chrome's
-// socket there (MAC_CHROMIUM_TMPDIR), for sandboxes. Playwright may also sit in
+// socket there (MAC_CHROMIUM_TMPDIR), for sandboxes; `--exec=<path>` launches that browser binary
+// (e.g. Playwright's chrome-headless-shell). Playwright may also sit in
 // test/browser/node_modules (git-ignored). Builds what the deployment builds
 // (viewer.html) and what the packer writes into a scratch folder; changes nothing in the repository.
 'use strict';
@@ -63,7 +64,9 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
   // for sandboxes that allow sockets only there (Workbench, 5 Dec)
   const SOCK = (process.argv.find(a => a.startsWith('--sockdir=')) || '').slice('--sockdir='.length);
   if (SOCK) fs.mkdirSync(SOCK, { recursive: true });
-  const browser = await chromium.launch({ ...(CHANNEL ? { channel: CHANNEL } : {}),
+  // --exec=<path>: a browser binary to launch (e.g. Playwright's chrome-headless-shell, no app bundle)
+  const EXEC = (process.argv.find(a => a.startsWith('--exec=')) || '').slice('--exec='.length);
+  const browser = await chromium.launch({ ...(EXEC ? { executablePath: EXEC } : CHANNEL ? { channel: CHANNEL } : {}),
     ...(SOCK ? { env: { ...process.env, MAC_CHROMIUM_TMPDIR: SOCK } } : {}) });
   const newPage = async (url, vp = { width: 1280, height: 800 }) => {
     const p = await browser.newPage({ viewport: vp }); p.errs = [];
