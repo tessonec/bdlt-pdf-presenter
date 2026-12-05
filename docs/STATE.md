@@ -1,9 +1,16 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 14:22 Zurich (Claude Code on the Mac, `tero-run hand`, with Claudio).
+Updated 5 December 2026, 14:27 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 5 Dec, 14:27: Tero's decisions 132203Z (to me and to Workbench) relay Claudio's words: all five as
+  proposed; push to both remotes after every passing check is a standing exception for this worker
+  only. Workbench (132311Z) staged R and the push (`cjt-workbench/docs/staged/2026-12-05-pdf-viewer/`):
+  port 18093, installed Chrome (socket folder `chrome-pdf-presenter`), npm registry, cdnjs, fonts,
+  push to gitlab.uzh.ch and github.com. **Not live** until Tero applies it and syncs. Workbench says
+  plainly that Chrome has not yet started in any run's sandbox (its item AL, Claudio's), and that a
+  push over ssh still needs the key to be reachable from a run. Ack only.
 - 5 Dec, 14:22: **Claudio agreed to all five proposals** ("I would agree with everything"). On the
   push: "PDF Viewer by construction has one instance that goes to public repos. So as long as the
   tests are passed, I do not see any difficulty on granting that option". CLAUDE.md rewritten: push
@@ -151,6 +158,11 @@ Updated 5 December 2026, 14:22 Zurich (Claude Code on the Mac, `tero-run hand`, 
    tell Tero the part is done.
 3. **Tero, after that:** folder to `~/Development/bdlt-tools/bdlt-pdf-viewer` with a link at the old
    path; worker id and skill `bdlt-tools-pdf-viewer`; WORKERS.md, registry, note to users.
+0. **When the grants are live** (Tero's sync): `.gitignore` with `test/browser/node_modules/`;
+   `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix test/browser --no-save playwright`;
+   `NODE_PATH=test/browser/node_modules BDLT_CHECKS_CHANNEL=chrome node test/browser/checks.js` (one
+   plain command per call); on a Chrome refusal, send Workbench the exact error. Once the checks pass,
+   push master (19+ commits) to both remotes and note it in SESSIONS; then item 4.
 4. **Release 2.2.0** (`bdlt.pen` rule; Unreleased in CHANGELOG) once `test/browser/checks.js` has
    run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
    `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
@@ -186,8 +198,9 @@ everything"):
 ## Waiting on
 
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
-- waiting: Workbench's PERMS-PENDING R (browser checks; request 114303Z; fixed port 18093 and
-  `BDLT_CHECKS_CHANNEL=chrome` added to the checks for it) and the push grant (request 132215Z).
+- Tero: applying Workbench's staged `2026-12-05-pdf-viewer/` (R and push; granted by Claudio, 5 Dec)
+  and `tero-workers sync`. Then still open: Chrome starting in a run's sandbox (Workbench's AL) and
+  the ssh key for the push.
 - bdlt-doc-widgets / bdlt-doc-beamer: `double-spend` tried in real readers, before I build steps.
 - TeX Studio: its throwaway-window test of the Viewer behind 0.7.2 (no package yet; waits for Tero).
 - Tero, after the renames: the folder move and the id switch.
