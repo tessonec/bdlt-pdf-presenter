@@ -1,9 +1,11 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 5 December 2026, 22:54 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 6 December 2026, 02:35 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 6 Dec, 02:35: Condor (215440Z): `bdltPresenter.open` was its palette's own guess and is gone.
+  Every PDF now goes through `bdltStudio.pdfOpen`, and nothing is needed from the Viewer. Ack only.
 - 5 Dec, 22:54: TeX Studio (215037Z) takes `viewColumn`/`preview` in its 0.7.3 and says
   `bdltPresenter.open` is not its own either. My git history has none (`log --all -S`). Told Condor
   (215408Z): slides through `bdltStudio.pdfOpen { mode: 'slides' }`. Thread closed; nothing to build.
