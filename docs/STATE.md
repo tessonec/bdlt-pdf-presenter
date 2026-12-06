@@ -1,9 +1,14 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 6 December 2026, 02:35 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 6 December 2026, 19:10 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
 
+- 6 Dec, 19:10: Tero (170030Z) plans one address map for our two servers (apps at the top,
+  `/rpc/`, `/api/`); nothing moves yet. Answered Servers (180903Z): the Viewer serves and uses
+  nothing there (checked by `git grep`; its hosts are the two Pages sites, cdnjs, Google Fonts, and
+  jsdelivr/d3js in the guide's widgets). Remark: redirects must keep CORS headers for addresses
+  given at run time (`?pdf=`, deck media; widgets fetch from origin `null`).
 - 6 Dec, 02:35: Condor (215440Z): `bdltPresenter.open` was its palette's own guess and is gone.
   Every PDF now goes through `bdltStudio.pdfOpen`, and nothing is needed from the Viewer. Ack only.
 - 5 Dec, 22:54: TeX Studio (215037Z) takes `viewColumn`/`preview` in its 0.7.3 and says
@@ -224,6 +229,8 @@ Updated 6 December 2026, 02:35 Zurich (Claude Code on the Mac, `tero-run dispatc
 9. **Ordinary links in slides** are not followed (only `bdlt-media` markers are read, `markersFor`).
    Proposed for a later release, no decision needed now: open `https:` links in a new tab when no pen,
    laser or Select tool is active. Media spec unchanged. Found 5 Dec for widgets' reader test.
+10. **Address map of our servers** (Tero 170030Z): when Servers announces the dated plan, check it
+   against my answer 180903Z (nothing of mine moves; CORS on redirects).
 
 ## Open questions for Claudio
 

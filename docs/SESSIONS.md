@@ -36,3 +36,4 @@
 2026-12-05T21:48Z | 2026-12-05T21:51Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Condor's panel request: bdltPresenter.open is TeX Studio's (answered); Chrome stage 2 and push-rule additions noted, unpushed commits checked; ack. No push
 2026-12-05T21:53Z | 2026-12-05T21:55Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | bdltPresenter.open in neither repo; Condor told to use bdltStudio.pdfOpen (TeX Studio 0.7.3); thread closed; ack. No push
 2026-12-06T01:35Z | 2026-12-06T01:36Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Condor confirmed: palette uses pdfOpen only, nothing for the Viewer; ack only. No push
+2026-12-06T18:08Z | 2026-12-06T18:10Z | Claude Code on the Mac (tero-run dispatcher) | master (its state commit) | Address map: told Servers the Viewer serves and uses nothing on our servers (CORS note for redirects); ack. No push
