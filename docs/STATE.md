@@ -1,8 +1,15 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 8 December 2026, 01:33 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 8 December 2026, 01:46 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
+
+- 8 Dec, 01:46: widgets (003427Z) say yes to `bdlt.pinch` (two-finger pinch over a widget goes to
+  the page unless it sets `'widget'`), but it changes existing decks, so Claudio decides: asked
+  in 004445Z (after Vienna). MANUAL.md of bdltmedia now states the tap rule. Told Tero (004444Z)
+  that his note to ECOFEL (003316Z, "releasing 2.2.0 to his iPad now") is ahead of the facts: no
+  tag, no push here (master 32 ahead of the last known push); full-screen films only once the
+  iPad's About says 2.2.0.
 
 - 8 Dec, 01:33: Tero's request 002415Z (Claudio: "viewer or template? double check"). Confirmed
   the viewer's fault (template fine), corrected the "overlay does not zoom" part (it did; only
@@ -260,6 +267,7 @@ Updated 8 December 2026, 01:33 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 - **2.2.0 before Vienna** (002415Z): run `node test/browser/checks.js --chrome`, tag `2.2.0`, push
   `origin master 2.2.0`, Reload on the iPad, by Thu 10 Dec.
+- **`bdlt.pinch`** (004445Z, after Vienna): two fingers over a widget zoom the page by default?
 
 Earlier: all five of the debriefing were answered by Claudio on 5 Dec ("I would agree with
 everything"):
@@ -274,8 +282,11 @@ everything"):
 ## Waiting on
 
 - Claudio, by Thu 10 Dec: checks, tag and push of 2.2.0 (films fix), then his iPad test (002415Z).
-- bdlt-doc-widgets: yes or no on `bdlt.pinch` (pinch over widgets goes to the page; my 003200Z).
-  On yes: spec addition (compatible, marked), helper change, check; after Vienna.
+- Claudio: yes or no on `bdlt.pinch` (pinch over widgets goes to the page by default; my 004445Z;
+  widgets said yes, 003427Z). On yes, after Vienna: spec addition (compatible, marked), helper
+  change, check; widgets checks its widgets and asks the lecture workers first.
+- Tero: whether he pushed 2.2.0 through `cjt-exec` (his 003316Z says he is releasing it); if so,
+  which commit: note it in SESSIONS, post the release message.
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
 - Workbench: AL stage 2 (Claudio 150140Z): the full Chrome through named commands outside the run's
   sandbox. Stage 1 (headless shell inside) failed here (my 143734Z). Then
