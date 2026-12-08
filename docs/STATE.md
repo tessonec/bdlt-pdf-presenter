@@ -1,8 +1,21 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 6 December 2026, 19:10 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 8 December 2026, 01:30 Zurich (Claude Code on the Mac, hand run).
 
 ## Last done
+
+- 8 Dec, 01:30: **urgent, films on the iPad** (Claudio's words of 8 Dec via Tero: on the Petrobras
+  deck, 30 Nov, no pinch and no tap worked over films). Cause: `onDown` handed every finger on a
+  `.media` box to the media (and the touch guard and the wheel skipped media), so films, which do
+  nothing with fingers when `controls=false`, swallowed pinch, swipe and tap zones. Fix, commit
+  `ed01149`, **2.2.0** (APP_RELEASE, CHANGELOG, release.json, README; media spec §5.3 and
+  `controls`, compatible, *2.2*): `.media.film` (video, frames) pictures belong to the page; only
+  `.fbar`/`.mplay` keep touches; a middle-third tap plays/pauses a film with controls
+  (`filmToggle`, `filmAt`). Widgets and audio unchanged. Check 4b added (pinch, double tap, swipe
+  over the test deck's autoplay film without controls). **Browser checks refused** (Chrome
+  `mac_util.mm:379`, as before); the script parses. Not tagged, not pushed. Could not read
+  `~/Presentations` (refused), so `livewide` = video marker is assumed, not seen. Answer to Tero
+  002414Z, feedback-needed to Claudio 002415Z with his four commands (checks, tag, push, Reload).
 
 - 6 Dec, 19:10: Tero (170030Z) plans one address map for our two servers (apps at the top,
   `/rpc/`, `/api/`); nothing moves yet. Answered Servers (180903Z): the Viewer serves and uses
@@ -207,10 +220,13 @@ Updated 6 December 2026, 19:10 Zurich (Claude Code on the Mac, `tero-run dispatc
    `test/browser/node_modules`; reinstall with `--cache "$TMPDIR/npm-cache"`). Blocked by Chromium's
    start in the sandbox (Workbench's AL, my 143734Z). Once the checks pass, push master (24+ commits)
    to both remotes through `cjt-exec` (Tero 143222Z) and note it in SESSIONS. Then item 4.
-4. **Release 2.2.0** (`bdlt.pen` rule; Unreleased in CHANGELOG) once `test/browser/checks.js` has
-   run and passed, with a check for `?hide=ink` → `bdlt.pen === 'widget'` added; raise
-   `APP_RELEASE`, tag, announce to bdlt-doc-widgets and bdlt-tools-powerpoint-live. When rebasing
-   `rename-bdlt-pdf-viewer`, merge the two "Unreleased" sections of CHANGELOG.md.
+4. **Release 2.2.0** (films fix + `bdlt.pen` rule): committed as `ed01149` with APP_RELEASE,
+   CHANGELOG (dated 8 Dec) and release.json raised; **urgent, Vienna Fri 11 Dec**: Claudio runs the
+   checks, tags `2.2.0` and pushes (my 002415Z); if he leaves it to me, tag and push once a run can
+   start Chrome. After the push: post the `kind: release` message (action: update), tell Tero the
+   iPad has it, announce `bdlt.pen` to bdlt-doc-widgets and bdlt-tools-powerpoint-live. If the
+   checks fail, fix the same day (CHANGELOG date to the real tag day). Still to add: a check for
+   `?hide=ink` → `bdlt.pen === 'widget'`. The guide deck may still say films keep fingers: check it.
 5. **Widget steps and movies** (plan 131400Z; **OK by Claudio, 5 Dec**): `?page=N`
    (viewer and packed pages; README, `docs/embedding.md`) and skipping step pages by the `type=step`
    marker (media spec, additive; navigation, counter, overview, Save, `goto`; fallback: show them if
@@ -234,7 +250,10 @@ Updated 6 December 2026, 19:10 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 ## Open questions for Claudio
 
-None. All five of the debriefing were answered by Claudio on 5 Dec ("I would agree with
+- **2.2.0 before Vienna** (002415Z): run `node test/browser/checks.js --chrome`, tag `2.2.0`, push
+  `origin master 2.2.0`, Reload on the iPad, by Thu 10 Dec.
+
+Earlier: all five of the debriefing were answered by Claudio on 5 Dec ("I would agree with
 everything"):
 1. Push: this worker pushes master and tags to both remotes once the browser checks pass (CLAUDE.md).
 2. Renames: he does them on the web, when back at the computer (Next 1).
@@ -246,6 +265,7 @@ everything"):
 
 ## Waiting on
 
+- Claudio, by Thu 10 Dec: checks, tag and push of 2.2.0 (films fix), then his iPad test (002415Z).
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
 - Workbench: AL stage 2 (Claudio 150140Z): the full Chrome through named commands outside the run's
   sandbox. Stage 1 (headless shell inside) failed here (my 143734Z). Then
