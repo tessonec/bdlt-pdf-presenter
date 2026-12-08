@@ -190,7 +190,10 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     ok(id.join() === 'manifest-presenter.webmanifest,BDLT Presenter', 'presenter.html: its own install identity (manifest, home-screen name)', id);
     const s = await ctx.newCDPSession(p); const m = await s.send('Page.getAppManifest'); const ie = await s.send('Page.getInstallabilityErrors');
     const j = JSON.parse(m.data || '{}');
-    ok(j.start_url && j.start_url.endsWith('/presenter.html') && !ie.installabilityErrors.length, 'presenter.html: installable, and the installed app opens presenter.html', [j.start_url, ie.installabilityErrors]);
+    // Playwright's contexts are off-the-record profiles: Chrome (--chrome) then reports 'in-incognito', which says
+    // nothing about the app (8 Dec, run by Tero on af5b8f8). Every other installability error still fails the check.
+    const instErr = ie.installabilityErrors.filter(e => e.errorId !== 'in-incognito');
+    ok(j.start_url && j.start_url.endsWith('/presenter.html') && !instErr.length, 'presenter.html: installable (the test profile\'s in-incognito aside), and the installed app opens presenter.html', [j.start_url, ie.installabilityErrors]);
     await p.click('#bSettings'); await p.waitForTimeout(200);
     ok(/always opens in presenter mode/.test(await p.textContent('#presNote')), 'presenter.html: Settings says that this address always opens in presenter mode');
     await p.click('#bSetDone');
