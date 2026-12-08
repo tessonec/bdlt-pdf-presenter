@@ -1,8 +1,13 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 8 December 2026, 02:51 Zurich (Claude Code on the Mac, hand run).
+Updated 8 December 2026, 03:30 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
+
+- 8 Dec, 03:30: **2.2.0 live on GitHub Pages** (Tero 022737Z): Tero pushed master
+  `af5b8f8..1ce596f` to both remotes under Claudio's OK; the Actions run on `1ce596f` succeeded
+  with my workflow fix, and the site serves 2.2.0 (last-modified 02:27:17Z). My clone agrees
+  (`origin/master` = `1ce596f`). GitLab Pages unchecked. Answer 022938Z.
 
 - 8 Dec, 02:51: **GitHub Pages did not deploy 2.2.0** (Tero, by hand): run of 00:48:09Z failed in
   `deploy-pages@v4`, "No artifacts named github-pages"; the site still serves 2.1.1. Fixed the
@@ -292,8 +297,7 @@ everything"):
 
 ## Waiting on
 
-- Tero: re-run or push of the Pages fix (`8767da0`) and the run's result; whether GitLab Pages has
-  `af5b8f8`. If the deploy fails again: the deploy step's log (my 015006Z).
+- Anyone, when convenient: whether GitLab Pages serves `1ce596f` (unchecked; the iPad uses GitHub's).
 - Claudio: his iPad try of a film slide with 2.2.0 (Reload; About says 2.2.0), before Fri 11 Dec.
 - Claudio, after Vienna: yes or no on `bdlt.pinch` (pinch over widgets goes to the page by default;
   my 004445Z; widgets said yes, 003427Z; Tero 004838Z: waits until after Vienna). On yes: spec
