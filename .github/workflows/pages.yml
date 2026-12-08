@@ -36,8 +36,14 @@ jobs:
         run: |
           sed -e 's/href="manifest.webmanifest"/href="manifest-presenter.webmanifest"/' public/index.html > public/presenter.html
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      # 8 Dec 2026: with upload-pages-artifact@v3, deploy-pages@v4 found no artifact named "github-pages"
+      # (run of 00:48Z, 2.2.0). v4 of the upload is the pair of deploy-pages@v4; the name is given on both sides.
+      # v4 leaves out dotfiles; public/ has none.
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: public
+          name: github-pages
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
