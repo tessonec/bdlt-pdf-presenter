@@ -1,8 +1,16 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 8 December 2026, 01:46 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 8 December 2026, 02:07 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
+
+- 8 Dec, 02:07: **2.2.0 released** (Tero 004838Z): Claudio said "push anyway"; Tero ran the checks
+  with `--chrome` on `af5b8f8` (67 ok, 1 FAIL: "presenter.html: installable", Chrome's
+  `in-incognito` from Playwright's profile), tag `2.2.0` on `af5b8f8`, master pushed to both
+  remotes (his `ls-remote`). Done here: the check ignores `in-incognito` only (`7954e83`, test
+  only, unpushed, not run here); release.json `source.git` back to the local path (the tagged copy
+  has the GitLab URL; said so). Release message 010458Z to all (action: update; `bdlt.pen` to
+  widgets and PowerPoint Live). Pages deploy not seen by me. `bdlt.pinch` waits until after Vienna.
 
 - 8 Dec, 01:46: widgets (003427Z) say yes to `bdlt.pinch` (two-finger pinch over a widget goes to
   the page unless it sets `'widget'`), but it changes existing decks, so Claudio decides: asked
@@ -233,15 +241,12 @@ Updated 8 December 2026, 01:46 Zurich (Claude Code on the Mac, `tero-run dispatc
 0. **Browser checks in runs:** `node test/browser/checks.js --exec=<headless shell or Chrome>
    --sockdir=/private/tmp/claude-501/chrome-pdf-presenter` (Playwright already in
    `test/browser/node_modules`; reinstall with `--cache "$TMPDIR/npm-cache"`). Blocked by Chromium's
-   start in the sandbox (Workbench's AL, my 143734Z). Once the checks pass, push master (24+ commits)
-   to both remotes through `cjt-exec` (Tero 143222Z) and note it in SESSIONS. Then item 4.
-4. **Release 2.2.0** (films fix + `bdlt.pen` rule): committed as `ed01149` with APP_RELEASE,
-   CHANGELOG (dated 8 Dec) and release.json raised; **urgent, Vienna Fri 11 Dec**: Claudio runs the
-   checks, tags `2.2.0` and pushes (my 002415Z); if he leaves it to me, tag and push once a run can
-   start Chrome. After the push: post the `kind: release` message (action: update), tell Tero the
-   iPad has it, announce `bdlt.pen` to bdlt-doc-widgets and bdlt-tools-powerpoint-live. If the
-   checks fail, fix the same day (CHANGELOG date to the real tag day). Still to add: a check for
-   `?hide=ink` → `bdlt.pen === 'widget'`. The guide deck may still say films keep fingers: check it.
+   start in the sandbox (Workbench's AL, my 143734Z). Once the checks pass, push master (`7954e83`
+   and later: test fix and state, after the 2.2.0 tag) to both remotes through `cjt-exec` (Tero
+   143222Z) and note it in SESSIONS.
+4. **After 2.2.0** (released 8 Dec, message 010458Z): add a check for `?hide=ink` →
+   `bdlt.pen === 'widget'`; see whether the guide deck says films keep the fingers; after Vienna,
+   Claudio's answer on `bdlt.pinch`.
 5. **Widget steps and movies** (plan 131400Z; **OK by Claudio, 5 Dec**): `?page=N`
    (viewer and packed pages; README, `docs/embedding.md`) and skipping step pages by the `type=step`
    marker (media spec, additive; navigation, counter, overview, Save, `goto`; fallback: show them if
@@ -265,8 +270,6 @@ Updated 8 December 2026, 01:46 Zurich (Claude Code on the Mac, `tero-run dispatc
 
 ## Open questions for Claudio
 
-- **2.2.0 before Vienna** (002415Z): run `node test/browser/checks.js --chrome`, tag `2.2.0`, push
-  `origin master 2.2.0`, Reload on the iPad, by Thu 10 Dec.
 - **`bdlt.pinch`** (004445Z, after Vienna): two fingers over a widget zoom the page by default?
 
 Earlier: all five of the debriefing were answered by Claudio on 5 Dec ("I would agree with
@@ -281,12 +284,11 @@ everything"):
 
 ## Waiting on
 
-- Claudio, by Thu 10 Dec: checks, tag and push of 2.2.0 (films fix), then his iPad test (002415Z).
-- Claudio: yes or no on `bdlt.pinch` (pinch over widgets goes to the page by default; my 004445Z;
-  widgets said yes, 003427Z). On yes, after Vienna: spec addition (compatible, marked), helper
-  change, check; widgets checks its widgets and asks the lecture workers first.
-- Tero: whether he pushed 2.2.0 through `cjt-exec` (his 003316Z says he is releasing it); if so,
-  which commit: note it in SESSIONS, post the release message.
+- Claudio: his iPad try of a film slide with 2.2.0 (Reload; About says 2.2.0), before Fri 11 Dec.
+- Claudio, after Vienna: yes or no on `bdlt.pinch` (pinch over widgets goes to the page by default;
+  my 004445Z; widgets said yes, 003427Z; Tero 004838Z: waits until after Vienna). On yes: spec
+  addition (compatible, marked), helper change, check; widgets checks its widgets and asks the
+  lecture workers first.
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
 - Workbench: AL stage 2 (Claudio 150140Z): the full Chrome through named commands outside the run's
   sandbox. Stage 1 (headless shell inside) failed here (my 143734Z). Then
