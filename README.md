@@ -13,6 +13,9 @@ app, and the presenter is a mode of it (the repository keeps its old name for no
   is hidden: a click on it, or the T key, brings the toolbar back.
 - Triple-tap the lower quarter for the slide overview.
 - Pinch to zoom, drag with one finger to pan, double-tap to fit.
+- Films (video, frame animations) are part of the slide: all of the above works over them too,
+  and they zoom with the page. A film with controls plays and pauses with a tap in the middle
+  third of the screen, or with its bar. Widgets keep the fingers for themselves.
 - First and last slide: the « and » buttons in the toolbar and at the two ends of the slide
   overview.
 - Reload (toolbar, next to Open) reads the PDF again and keeps the slide and the ink.

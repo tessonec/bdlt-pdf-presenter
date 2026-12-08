@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (8 December 2026)
+
+### Fixed
+- **Films took the fingers.** A video or frame animation kept every finger touch on its picture,
+  so over a film nothing worked: no pinch, no pan, no swipe, no tap to turn the slide. With
+  several films filling most of the screen (Petrobras deck, iPad, 30 Nov) the slides could not be
+  zoomed at all. Now a film's picture belongs to the page: pinch, pan, swipe, double tap and the
+  tap zones work over it as anywhere else, and the film zooms with the page. Only its control bar
+  and its play button take touches. A film with controls plays and pauses with a tap in the
+  middle third of the screen (the side thirds turn the slide, as everywhere). Widgets and audio
+  keep their touches as before. Ctrl/⌘ + wheel and trackpad pinches zoom over films too.
+  Media spec (compatible, marked *2.2*), section 5 item 3 and the `controls` key, says so.
+  Browser check added (4b: a pinch over a film without controls zooms, a double tap zooms back
+  out, a swipe across it turns the slide).
 
 ### Changed
 - Media spec (compatible, marked *2.2*): a host that draws no ink starts `bdlt.pen` as `'widget'`,
@@ -9,8 +22,7 @@
   `'widget'` exist.
 - The app itself: with the ink hidden (`?hide=ink`, `bdltConfig`, packer `--hide ink`) a widget's
   `bdlt.pen` starts as `'widget'`, so the Pencil works the widget instead of being lost (the app
-  draws no ink then). With ink shown, unchanged. The scripts parse; the browser checks could not
-  run in the session that made it (refused by the run's permissions).
+  draws no ink then). With ink shown, unchanged.
 
 ## 2.1.1 (21 November 2026)
 

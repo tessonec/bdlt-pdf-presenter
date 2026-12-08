@@ -227,6 +227,45 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     ok(/Unknown control/.test(packerRefuses), 'packer: refuses an unknown control name');
   }
 
+  // 4b. films are pictures on the page: over a film without controls (muted, autoplay, loop, as on the
+  // Petrobras deck of 30 Nov), a pinch zooms the page with the film and a swipe turns the slide
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(BASE + 'packed-media.html'); await p.waitForTimeout(2500);
+    const filmBox = () => p.evaluate(() => {
+      const f = [...document.querySelectorAll('.media.film:not([hidden])')].find(m => !m.querySelector('.fbar, .mplay'));
+      if (!f) return null; const r = f.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height };
+    });
+    let box = null, slide = '';
+    for (let i = 0; i < 12 && !(box = await filmBox()); i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900); }
+    slide = await counter(p);
+    ok(!!box, 'films: the test deck has a film without controls (autoplay, muted, loop)', slide);
+    if (box) {
+      const s = await ctx.newCDPSession(p);
+      const touch = (type, pts) => s.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+      const cx = box.x + box.w / 2, cy = box.y + box.h * 0.4;
+      const hit = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && e.closest('.media.film') ? e.tagName.toLowerCase() : null; }, [cx, cy]);
+      ok(hit === 'video', 'films: the point under test is on the film picture', hit);
+      const scale = () => p.evaluate(() => { const m = /scale\(([\d.]+)\)/.exec(document.querySelector('#page').style.transform || ''); return m ? +m[1] : 1; });
+      await touch('touchStart', [[cx - 40, cy], [cx + 40, cy]]);
+      for (let k = 1; k <= 8; k++) { await touch('touchMove', [[cx - 40 - k * 15, cy], [cx + 40 + k * 15, cy]]); await p.waitForTimeout(16); }
+      await touch('touchEnd', []); await p.waitForTimeout(500);
+      const z = await scale();
+      ok(z > 1.5, 'films: a pinch on a film zooms the page (the film with it)', z);
+      // a double tap on the film zooms back out; then a swipe left across the film
+      await p.touchscreen.tap(cx, cy); await p.waitForTimeout(80); await p.touchscreen.tap(cx, cy); await p.waitForTimeout(700);
+      ok(await scale() < 1.02, 'films: a double tap on a zoomed film zooms back out', await scale());
+      const before = await counter(p);
+      await touch('touchStart', [[cx + 100, cy]]);
+      for (let k = 1; k <= 8; k++) { await touch('touchMove', [[cx + 100 - k * 30, cy]]); await p.waitForTimeout(16); }
+      await touch('touchEnd', []); await p.waitForTimeout(900);
+      ok(await counter(p) !== before && (await counter(p)).startsWith(String(parseInt(before, 10) + 1) + ' /'), 'films: a swipe across a film turns to the next slide', [before, await counter(p)]);
+    }
+    ok(!errs.length, 'films: no errors', errs);
+    await ctx.close();
+  }
+
   // 5. old addresses with ?hide=projector still work
   {
     const p = await newPage('index.html?hide=projector,save');
