@@ -1,8 +1,16 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 8 December 2026, 02:07 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 8 December 2026, 02:51 Zurich (Claude Code on the Mac, hand run).
 
 ## Last done
+
+- 8 Dec, 02:51: **GitHub Pages did not deploy 2.2.0** (Tero, by hand): run of 00:48:09Z failed in
+  `deploy-pages@v4`, "No artifacts named github-pages"; the site still serves 2.1.1. Fixed the
+  workflow only (`8767da0`): `upload-pages-artifact@v4`, artifact name on both sides; permissions
+  and environment were already right. Not verified: GitHub, its API and both Pages sites are
+  refused in my runs; YAML read by eye. Told Tero (015006Z): first "Re-run all jobs", else push
+  master (7954e83, 65882af, 8767da0; no app change since the tag) and watch; GitLab Pages state
+  unknown to me.
 
 - 8 Dec, 02:07: **2.2.0 released** (Tero 004838Z): Claudio said "push anyway"; Tero ran the checks
   with `--chrome` on `af5b8f8` (67 ok, 1 FAIL: "presenter.html: installable", Chrome's
@@ -284,6 +292,8 @@ everything"):
 
 ## Waiting on
 
+- Tero: re-run or push of the Pages fix (`8767da0`) and the run's result; whether GitLab Pages has
+  `af5b8f8`. If the deploy fails again: the deploy step's log (my 015006Z).
 - Claudio: his iPad try of a film slide with 2.2.0 (Reload; About says 2.2.0), before Fri 11 Dec.
 - Claudio, after Vienna: yes or no on `bdlt.pinch` (pinch over widgets goes to the page by default;
   my 004445Z; widgets said yes, 003427Z; Tero 004838Z: waits until after Vienna). On yes: spec
