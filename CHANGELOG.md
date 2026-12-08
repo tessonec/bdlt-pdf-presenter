@@ -8,12 +8,12 @@
   several films filling most of the screen (Petrobras deck, iPad, 30 Nov) the slides could not be
   zoomed at all. Now a film's picture belongs to the page: pinch, pan, swipe, double tap and the
   tap zones work over it as anywhere else, and the film zooms with the page. Only its control bar
-  and its play button take touches. A film with controls plays and pauses with a tap in the
-  middle third of the screen (the side thirds turn the slide, as everywhere). Widgets and audio
-  keep their touches as before. Ctrl/⌘ + wheel and trackpad pinches zoom over films too.
-  Media spec (compatible, marked *2.2*), section 5 item 3 and the `controls` key, says so.
-  Browser check added (4b: a pinch over a film without controls zooms, a double tap zooms back
-  out, a swipe across it turns the slide).
+  and its play button take touches. Every film, with or without controls, plays and pauses with
+  a tap in the middle third of the screen (the side thirds turn the slide, as everywhere; Tero's
+  request of 8 Dec). Widgets and audio keep their touches as before. Ctrl/⌘ + wheel and trackpad
+  pinches zoom over films too. Media spec (compatible, marked *2.2*), section 5 item 3 and the
+  `controls` key, says so. Browser check added (4b, over a film without controls: a middle tap
+  pauses and plays, a pinch zooms, a double tap zooms back out, a swipe turns the slide).
 
 ### Changed
 - Media spec (compatible, marked *2.2*): a host that draws no ink starts `bdlt.pen` as `'widget'`,

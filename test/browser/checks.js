@@ -247,6 +247,14 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
       const cx = box.x + box.w / 2, cy = box.y + box.h * 0.4;
       const hit = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && e.closest('.media.film') ? e.tagName.toLowerCase() : null; }, [cx, cy]);
       ok(hit === 'video', 'films: the point under test is on the film picture', hit);
+      // a tap on the film in the middle third pauses it and a second tap plays it again, with controls=0 too
+      const paused = () => p.evaluate(([x, y]) => document.elementFromPoint(x, y).paused, [cx, cy]);
+      if (cx > 1280 * 0.34 && cx < 1280 * 0.65) {
+        await p.waitForTimeout(800); const p0 = await paused();
+        await p.touchscreen.tap(cx, cy); await p.waitForTimeout(500); const p1 = await paused();
+        await p.touchscreen.tap(cx, cy); await p.waitForTimeout(500); const p2 = await paused();
+        ok(p0 === false && p1 === true && p2 === false, 'films: a middle-third tap pauses a film without controls, a second plays it', [p0, p1, p2]);
+      } else ok(false, 'films: the test film is not in the middle third (move the check)', cx);
       const scale = () => p.evaluate(() => { const m = /scale\(([\d.]+)\)/.exec(document.querySelector('#page').style.transform || ''); return m ? +m[1] : 1; });
       await touch('touchStart', [[cx - 40, cy], [cx + 40, cy]]);
       for (let k = 1; k <= 8; k++) { await touch('touchMove', [[cx - 40 - k * 15, cy], [cx + 40 + k * 15, cy]]); await p.waitForTimeout(16); }

@@ -92,7 +92,7 @@ everywhere the presenter runs; WebM is not supported on older iPads and SHOULD b
 
 | Key | Default | Meaning |
 |---|---|---|
-| `controls` | `1` | Show play/pause, a position slider and the time. *1.1:* the presenter draws its own slim bar (not the browser's player), and a tap on the picture plays and pauses (*2.2:* a tap in the middle third of the screen; section 5). |
+| `controls` | `1` | Show play/pause, a position slider and the time. *1.1:* the presenter draws its own slim bar (not the browser's player), and a tap on the picture plays and pauses (*2.2:* a tap in the middle third of the screen, also with `controls=0`; section 5). |
 | `autoplay` | `0` | Start when the slide appears. iPadOS only allows this for muted video; otherwise the presenter shows a play button and the video starts on the first tap. |
 | `muted` | `0` | Start muted |
 | `loop` | `0` | Repeat |
@@ -217,8 +217,8 @@ back gracefully, for example with `const bdlt = window.bdlt || {...}` stubs.
    apply there. To zoom the page, pinch outside the media. *2.2:* the picture of a `video` or
    `frames` box belongs to the page, as if the film were printed on it: pinch, pan, swipe and
    the tap zones work over it, and the film zooms with the page; only its control bar and play
-   button take touches. With `controls`, a tap on the picture in the middle third of the
-   screen plays and pauses it (the side thirds turn the slide). The Pencil always draws ink, also over
+   button take touches. A tap on the picture in the middle third of the screen plays and
+   pauses it, with or without `controls` (the side thirds turn the slide). The Pencil always draws ink, also over
    media: inside a widget the helper forwards Pencil events to the presenter, so the widget
    never sees them, unless the widget sets `bdlt.pen = 'widget'` (*1.1*, section 4). With the
    ink hidden (`?hide=ink`) the presenter draws none, and `bdlt.pen` starts as `'widget'` (*2.2*). A mouse
