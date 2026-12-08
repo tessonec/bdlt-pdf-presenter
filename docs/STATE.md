@@ -1,8 +1,16 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 8 December 2026, 01:30 Zurich (Claude Code on the Mac, hand run).
+Updated 8 December 2026, 01:33 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
+
+- 8 Dec, 01:33: Tero's request 002415Z (Claudio: "viewer or template? double check"). Confirmed
+  the viewer's fault (template fine), corrected the "overlay does not zoom" part (it did; only
+  touches were lost). Did his third point: a middle-third tap plays/pauses **every** film, also
+  `controls=false` (`179ddd8`, spec 2.2 text, README, CHANGELOG, check 4b extended). Widgets
+  unchanged: proposed `bdlt.pinch` (helper forwards two-finger pinch unless the widget sets
+  `'widget'`) to bdlt-doc-widgets, not for Vienna. Checks not run: port 18093 was in use. Answer
+  003200Z.
 
 - 8 Dec, 01:30: **urgent, films on the iPad** (Claudio's words of 8 Dec via Tero: on the Petrobras
   deck, 30 Nov, no pinch and no tap worked over films). Cause: `onDown` handed every finger on a
@@ -266,6 +274,8 @@ everything"):
 ## Waiting on
 
 - Claudio, by Thu 10 Dec: checks, tag and push of 2.2.0 (films fix), then his iPad test (002415Z).
+- bdlt-doc-widgets: yes or no on `bdlt.pinch` (pinch over widgets goes to the page; my 003200Z).
+  On yes: spec addition (compatible, marked), helper change, check; after Vienna.
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
 - Workbench: AL stage 2 (Claudio 150140Z): the full Chrome through named commands outside the run's
   sandbox. Stage 1 (headless shell inside) failed here (my 143734Z). Then
