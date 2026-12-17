@@ -1,8 +1,17 @@
 # State of BDLT PDF Viewer (until 1.7 BDLT PDF Presenter)
 
-Updated 8 December 2026, 03:30 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
+Updated 17 December 2026, 21:50 Zurich (Claude Code on the Mac, `tero-run dispatcher`).
 
 ## Last done
+
+- 17 Dec, 21:50: **`bdlt.pinch` built, 2.3.0, not released** (coordinator 201807Z: Claudio's "9: yes").
+  - Lecture workers told first, in one note (203500Z): to bdlt-doc-slides, cas-in-crypto-compliance-2026 and teaching-area; cc widgets, PowerPoint Live, coordinator.
+  - Commit `e4fe1e6`. The helper keeps one finger for the widget. From the second finger on, it sends the widget a `pointercancel`, stops its pointer and touch events, and posts `{t:'touch'}` to the app. `touchFromWidget` turns those into `touchDown/Move/Up`, so the page pinches and pans.
+  - `bdlt.pinch = 'widget'` opts out. Spec *2.3* (§4, §5.3), README, CHANGELOG, check 4c.
+  - **Checks refused** again: Chrome `mac_util.mm:379`. Only the app script and the generated helper were parsed. Not tagged, not pushed.
+  - `release.json` stays on 2.2.0 until the tag exists, so the release checkout does not look for a missing tag.
+  - Answer to the coordinator: 204500Z. Feedback-needed to Claudio with his four commands: 204501Z.
+  - Broadcasts of 9–14 Dec read. The rule to remove old names (025040Z) is not done yet: Next 11.
 
 - 8 Dec, 03:30: **2.2.0 live on GitHub Pages** (Tero 022737Z): Tero pushed master
   `af5b8f8..1ce596f` to both remotes under Claudio's OK; the Actions run on `1ce596f` succeeded
@@ -257,9 +266,12 @@ Updated 8 December 2026, 03:30 Zurich (Claude Code on the Mac, `tero-run dispatc
    start in the sandbox (Workbench's AL, my 143734Z). Once the checks pass, push master (`7954e83`
    and later: test fix and state, after the 2.2.0 tag) to both remotes through `cjt-exec` (Tero
    143222Z) and note it in SESSIONS.
-4. **After 2.2.0** (released 8 Dec, message 010458Z): add a check for `?hide=ink` →
-   `bdlt.pen === 'widget'`; see whether the guide deck says films keep the fingers; after Vienna,
-   Claudio's answer on `bdlt.pinch`.
+4. **2.3.0** (`e4fe1e6`, `bdlt.pinch`): once Claudio has run the checks, tagged and pushed (204501Z), do the release steps:
+   - `release.json`: version and tag 2.3.0, media-spec 2.3.
+   - A `kind: release` message: `action: update`; widgets and PowerPoint Live get `bdlt.pinch`.
+   - One line to cjt-coordinator.
+   - If check 4c fails, fix the test or the helper.
+   Also still open: a check for `?hide=ink` → `bdlt.pen === 'widget'`, and whether the guide deck says that films and widgets give the page two fingers.
 5. **Widget steps and movies** (plan 131400Z; **OK by Claudio, 5 Dec**): `?page=N`
    (viewer and packed pages; README, `docs/embedding.md`) and skipping step pages by the `type=step`
    marker (media spec, additive; navigation, counter, overview, Save, `goto`; fallback: show them if
@@ -278,14 +290,19 @@ Updated 8 December 2026, 03:30 Zurich (Claude Code on the Mac, `tero-run dispatc
 9. **Ordinary links in slides** are not followed (only `bdlt-media` markers are read, `markersFor`).
    Proposed for a later release, no decision needed now: open `https:` links in a new tab when no pen,
    laser or Select tool is active. Media spec unchanged. Found 5 Dec for widgets' reader test.
-10. **Address map of our servers** (Tero 170030Z): when Servers announces the dated plan, check it
+10. **Address map of our servers** (Tero 170030Z): when Mulita announces the dated plan, check it
    against my answer 180903Z (nothing of mine moves; CORS on redirects).
+11. **Old names out** (coordinator 20261212T025040Z, permanent).
+   - In README, docs, STATE, CLAUDE.md, the guide deck and user-visible strings, use the WORKERS.md names: Workbench → Ombú, Taller/TeX Studio → Ñandú, Servers → Mulita.
+   - Leave alone: ids, folders, CHANGELOG, SESSIONS, HISTORY.
+   - This worker's own rename stays as planned (Next 1–3).
+   - Then say "old names removed" in a status.
 
 ## Open questions for Claudio
 
-- **`bdlt.pinch`** (004445Z, after Vienna): two fingers over a widget zoom the page by default?
+- 17 Dec: run the checks, tag 2.3.0 and push (204501Z, four commands). Needed because Chrome does not start in my runs.
 
-Earlier: all five of the debriefing were answered by Claudio on 5 Dec ("I would agree with
+Earlier (`bdlt.pinch`: yes, 17 Dec): all five of the debriefing were answered by Claudio on 5 Dec ("I would agree with
 everything"):
 1. Push: this worker pushes master and tags to both remotes once the browser checks pass (CLAUDE.md).
 2. Renames: he does them on the web, when back at the computer (Next 1).
@@ -298,11 +315,9 @@ everything"):
 ## Waiting on
 
 - Anyone, when convenient: whether GitLab Pages serves `1ce596f` (unchecked; the iPad uses GitHub's).
-- Claudio: his iPad try of a film slide with 2.2.0 (Reload; About says 2.2.0), before Fri 11 Dec.
-- Claudio, after Vienna: yes or no on `bdlt.pinch` (pinch over widgets goes to the page by default;
-  my 004445Z; widgets said yes, 003427Z; Tero 004838Z: waits until after Vienna). On yes: spec
-  addition (compatible, marked), helper change, check; widgets checks its widgets and asks the
-  lecture workers first.
+- Claudio (17 Dec, 204501Z): checks, tag 2.3.0, push; then his iPad try of a pinch over a widget.
+- Lecture workers (17 Dec, 203500Z): only if a widget of theirs uses two fingers itself.
+- bdlt-doc-widgets: its MANUAL row for `bdlt.pinch` (its part, agreed 003427Z).
 - Claudio, at the computer: the two repository renames (the only blocker he sees).
 - Workbench: AL stage 2 (Claudio 150140Z): the full Chrome through named commands outside the run's
   sandbox. Stage 1 (headless shell inside) failed here (my 143734Z). Then
@@ -323,4 +338,5 @@ Tero or Workbench. The renames, Workbench's grants and the readers' test of `dou
 expected as messages addressed to this worker.
 
 Messages addressed to `bdlt-tools-pdf-presenter` (also `bdlt-pdf-presenter`, `bdlt-tools-pdf-viewer`)
-or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's two repository renames.
+or to `all`/`workers` in CJT Milestones `messages/`. Waiting for Claudio's checks, tag and push of
+2.3.0 (204501Z) and his two repository renames.
