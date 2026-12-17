@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.3.0 (17 December 2026)
+
+### Changed
+- **A two-finger pinch over a widget zooms the page** (Claudio, 17 Dec: "9: yes"). One finger
+  stays the widget's (sliders, buttons, dragging). From the second finger on, the helper hands
+  both fingers to the page, which zooms and pans as over films and anywhere else; the widget gets
+  a `pointercancel` for its first finger. A widget that uses two fingers itself keeps them with
+  `bdlt.pinch = 'widget'`. Existing decks change without a rebuild, because the helper comes from
+  the Viewer; the lecture workers were told before this release (17 Dec). Proposed with
+  `bdlt-doc-widgets` (8 Dec).
+- Media spec (marked *2.3*): `bdlt.pinch` in section 4, section 5 item 3. Additive for markers and
+  widgets (a new helper key, only the two values `'page'` and `'widget'`); the new default changes
+  the behaviour of widgets that zoom with two fingers themselves, until they add the line.
+- Browser check 4c: over the test deck's widget, a pinch zooms the page; with `bdlt.pinch =
+  'widget'` it does not.
+
 ## 2.2.0 (8 December 2026)
 
 ### Fixed

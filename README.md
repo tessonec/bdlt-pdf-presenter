@@ -86,7 +86,9 @@ tablet with a finger.
   quarter open the slide overview; dragging pans when zoomed.
 - **Mouse or finger** (Pencil mode off): pick pen, highlighter, laser or eraser to draw with
   the mouse or finger; pick Navigate or press Esc to go back. Two fingers always pinch-zoom,
-  even while a drawing tool is selected. The laser follows the mouse without pressing.
+  even while a drawing tool is selected, and also over films and (since 2.3) over live widgets,
+  where one finger works the widget; a widget that zooms with two fingers itself keeps them with
+  `bdlt.pinch = 'widget'` (media spec, section 4). The laser follows the mouse without pressing.
 - **Pencil mode**: switches on by itself the first time an Apple Pencil touches the screen
   (and is remembered); then only the Pencil draws and fingers always navigate. It can be
   switched off in Settings.

@@ -277,6 +277,49 @@ const ok = (cond, what, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + wha
     await ctx.close();
   }
 
+  // 4c. bdlt.pinch (2.3, Claudio 17 Dec): a two-finger pinch over a widget zooms the page; a widget that
+  // sets bdlt.pinch = 'widget' keeps it
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(BASE + 'packed-media.html'); await p.waitForTimeout(2500);
+    const wBox = () => p.evaluate(() => {
+      const f = [...document.querySelectorAll('.media:not([hidden]) iframe')][0];
+      if (!f) return null; const r = f.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height };
+    });
+    let box = null;
+    for (let i = 0; i < 12 && !(box = await wBox()); i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900); }
+    ok(!!box && box.w > 120 && box.h > 60, 'pinch: the test deck has a widget', [await counter(p), box]);
+    if (box) {
+      await p.waitForTimeout(1200);   // the widget's helper is running
+      const frame = await (await p.$('.media:not([hidden]) iframe')).contentFrame();
+      ok(await frame.evaluate(() => window.bdlt && window.bdlt.pinch) === 'page', 'pinch: bdlt.pinch starts as page');
+      const s = await ctx.newCDPSession(p);
+      const touch = (type, pts) => s.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+      const scale = () => p.evaluate(() => { const m = /scale\(([\d.]+)\)/.exec(document.querySelector('#page').style.transform || ''); return m ? +m[1] : 1; });
+      const cx = box.x + box.w / 2, cy = box.y + box.h / 2, d = Math.min(box.w, box.h) / 6;
+      const pinch = async () => {
+        await touch('touchStart', [[cx - d, cy]]); await p.waitForTimeout(30);
+        await touch('touchStart', [[cx - d, cy], [cx + d, cy]]); await p.waitForTimeout(30);
+        for (let k = 1; k <= 8; k++) { await touch('touchMove', [[cx - d - k * 15, cy], [cx + d + k * 15, cy]]); await p.waitForTimeout(30); }
+        await touch('touchEnd', []); await p.waitForTimeout(600);
+      };
+      const hit = await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName.toLowerCase() : null; }, [cx, cy]);
+      ok(hit === 'iframe', 'pinch: the point under test is on the widget', hit);
+      await pinch();
+      const z = await scale();
+      ok(z > 1.4, 'pinch: two fingers over a widget zoom the page', z);
+      // back to scale 1: turn away and back
+      await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(1500);
+      const f2 = await (await p.$('.media:not([hidden]) iframe')).contentFrame();
+      await f2.evaluate(() => { window.bdlt.pinch = 'widget'; });
+      const z0 = await scale(); await pinch();
+      ok(z0 < 1.02 && await scale() < 1.02, "pinch: with bdlt.pinch = 'widget' the widget keeps it (the page does not zoom)", [z0, await scale()]);
+    }
+    ok(!errs.length, 'pinch: no errors', errs);
+    await ctx.close();
+  }
+
   // 5. old addresses with ?hide=projector still work
   {
     const p = await newPage('index.html?hide=projector,save');

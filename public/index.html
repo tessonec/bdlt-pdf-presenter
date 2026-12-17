@@ -1420,7 +1420,8 @@ const markerCache = new Map();    // page -> [spec]
 let attachP = null, mediaPage = 0, mediaDocToken = 0;
 // A pointer "in media" belongs to the media, not to the page. Films (video, frame animations) are pictures
 // on the slide: touches on the picture are the page's (pinch, pan, swipe, tap zones; the film zooms with the
-// page), only their control bar and play cover keep their own. Widgets and audio keep every touch.
+// page), only their control bar and play cover keep their own. Widgets and audio keep every touch here; a
+// widget's helper hands a two-finger pinch back to the page (touchFromWidget, bdlt.pinch).
 const inMedia = e => {
   const t = e.target, el = t && t.closest && t.closest('.media');
   if (!el) return false;
@@ -1684,7 +1685,7 @@ function helperScript(m) {
   const cfg = JSON.stringify({ params, seed: seedOf(m.key + '|' + fileName), pen: shown('ink') ? 'presenter' : 'widget' });
   return `<script>(function(){var C=${cfg.replace(/</g, '\\u003c')};var fs=[],sh=[],hd=[],aw={},n=0,t0=performance.now(),s=C.seed;
 var P=function(m){parent.postMessage(Object.assign({__bdlt:1},m),'*')};
-var b=window.bdlt={version:'1',role:'single',params:C.params,seed:C.seed,state:null,pen:C.pen,
+var b=window.bdlt={version:'1',role:'single',params:C.params,seed:C.seed,state:null,pen:C.pen,pinch:'page',
 random:function(){s=(s*16807)%2147483647;return (s-1)/2147483646},
 setState:function(o){b.state=o;fs.forEach(function(f){try{f(o)}catch(e){console.error(e)}})},
 onState:function(f){fs.push(f)},onShow:function(f){sh.push(f)},onHide:function(f){hd.push(f)},
@@ -1695,6 +1696,16 @@ if(m.t==='show')sh.forEach(function(f){f()});else if(m.t==='hide')hd.forEach(fun
 else if(m.t==='asset'){var w=aw[m.id];delete aw[m.id];if(!w)return;if(m.err)w[1](new Error(m.err));else w[0](URL.createObjectURL(new Blob([m.buf],{type:m.type})))}});
 ['pointerdown','pointermove','pointerup','pointercancel'].forEach(function(ty){addEventListener(ty,function(e){if(e.pointerType!=='pen'||b.pen==='widget')return;
 e.preventDefault();e.stopImmediatePropagation();P({t:'pen',type:ty,x:e.clientX,y:e.clientY,p:e.pressure||.5,id:e.pointerId})},true)});
+var tp={},fw=0,cx=0;
+['pointerdown','pointermove','pointerup','pointercancel'].forEach(function(ty){addEventListener(ty,function(e){if(cx||e.pointerType!=='touch')return;var id=e.pointerId,o=tp[id];
+if(ty==='pointerdown'){if(e.isPrimary){tp={};fw=0}tp[id]={x:e.clientX,y:e.clientY,t:e.target}}else if(o){o.x=e.clientX;o.y=e.clientY}
+if(!fw&&ty==='pointerdown'&&b.pinch!=='widget'&&Object.keys(tp).length>=2){fw=1;Object.keys(tp).forEach(function(k){var q=tp[k];if(+k===id)return;
+cx=1;try{q.t.dispatchEvent(new PointerEvent('pointercancel',{pointerId:+k,pointerType:'touch',bubbles:true}))}catch(_){}cx=0;
+P({t:'touch',type:'pointerdown',x:q.x,y:q.y,id:+k,first:1})})}
+if(fw){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();P({t:'touch',type:ty,x:e.clientX,y:e.clientY,id:id})}
+if(ty==='pointerup'||ty==='pointercancel'){delete tp[id];if(!Object.keys(tp).length)fw=0}},true)});
+var tw=function(e){if(!fw&&(b.pinch==='widget'||e.touches.length<2))return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};
+addEventListener('touchstart',tw,{capture:true,passive:false});addEventListener('touchmove',tw,{capture:true,passive:false});
 addEventListener('keydown',function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target;
 if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
 if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','PageDown','PageUp','Home','End','Escape'].indexOf(e.key)<0)return;e.preventDefault();P({t:'key',key:e.key})});
@@ -1729,6 +1740,7 @@ function makeWidget(m) {
   const send = msg => { try { f.contentWindow && f.contentWindow.postMessage(Object.assign({ __bdlt: 1 }, msg), '*'); } catch (e) {} };
   m.fromWidget = async msg => {
     if (msg.t === 'pen') penFromWidget(f, msg);
+    else if (msg.t === 'touch') touchFromWidget(f, msg);
     else if (msg.t === 'asset') {
       const allowed = (o.assets || '').split(',').map(x => x.trim()).filter(Boolean);
       if (!allowed.includes(msg.name)) return send({ t: 'asset', id: msg.id, err: 'Not listed in assets: ' + msg.name });
@@ -1806,9 +1818,18 @@ function penFromWidget(f, msg) {
     timeStamp: performance.now(), target: stage, preventDefault() {} };
   if (msg.type === 'pointerdown') onDown(ev); else if (msg.type === 'pointermove') onMove(ev); else penEnd(ev);
 }
+// Two fingers over a widget (media spec 4 and 5.3, 2.3): unless the widget set bdlt.pinch = 'widget', its helper
+// hands both fingers to the page from the second one on, and they pinch and pan the page as anywhere else
+function touchFromWidget(f, msg) {
+  const r = f.getBoundingClientRect(), sx = r.width / (f.clientWidth || r.width), sy = r.height / (f.clientHeight || r.height);
+  const ev = { pointerType: 'touch', pointerId: 'w' + msg.id, isPrimary: !!msg.first, clientX: r.left + msg.x * sx, clientY: r.top + msg.y * sy,
+    timeStamp: performance.now(), target: stage, preventDefault() {} };
+  if (msg.type === 'pointerdown') { if (pdfDoc && curVp) touchDown(ev, !msg.first); }
+  else if (msg.type === 'pointermove') touchMove(ev); else touchUp(ev);
+}
 
 // ---------- update check: GitLab stamps the build into APP_VERSION and version.json ----------
-const APP_RELEASE = '2.2.0';            // raise by hand for notable releases
+const APP_RELEASE = '2.3.0';            // raise by hand for notable releases
 const APP_VERSION = '__BUILD__';      // replaced by GitLab with the commit id on every deployment
 const STAMPED = !APP_VERSION.startsWith('__');
 const BUILD4 = STAMPED ? APP_VERSION.slice(0, 4) : 'dev';

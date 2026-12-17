@@ -2,7 +2,9 @@
 
 Status: v1, 1 October 2026; clarified 2 October 2026 (additions marked *1.1*); 20 November 2026,
 BDLT PDF Presenter 1.7.0: one view only (changes marked *1.7*, all compatible); 21 November 2026,
-BDLT PDF Viewer 2.2: `bdlt.pen` of a host without ink (marked *2.2*, compatible)
+BDLT PDF Viewer 2.2: `bdlt.pen` of a host without ink (marked *2.2*, compatible); 17 December 2026,
+BDLT PDF Viewer 2.3: `bdlt.pinch`, a two-finger pinch over a widget zooms the page (marked *2.3*,
+compatible for markers and widgets; the default changes how widgets that zoom with two fingers behave)
 Owner of this document: `bdlt-pdf-presenter` (this repository; worker `bdlt-tools-pdf-presenter`,
 owner of `window.bdlt` by the coordinator's decision of 17 November 2026)
 Producer side: `bdlt-beamer-media` (LaTeX package, widgets, decks)
@@ -185,6 +187,15 @@ bdlt.pen              // 1.1: who gets the Apple Pencil inside this widget. Defa
                       //   Only the two values exist. A widget that needs the host's ink reads
                       //   bdlt.pen at start-up; one that takes the pen sets 'widget' and does not
                       //   depend on the starting value.
+bdlt.pinch            // 2.3: who gets a two-finger pinch that starts over this widget. Default
+                      //   'page': one finger stays the widget's (sliders, buttons, dragging); from
+                      //   the second finger on, the helper hands both fingers to the presenter,
+                      //   which zooms and pans the page. The widget gets a pointercancel for its
+                      //   first finger and sees no events of the pinch (touchstart/touchmove with
+                      //   two fingers are stopped too). A widget that uses two fingers itself
+                      //   (its own zoom, a rotation) sets  bdlt.pinch = 'widget'  at start-up and
+                      //   keeps every finger, as before 2.3. A host without page zoom starts it as
+                      //   'widget'. Only the two values exist. Decided by Claudio, 17 Dec 2026.
 ```
 
 Recommended pattern:
@@ -214,7 +225,9 @@ back gracefully, for example with `const bdlt = window.bdlt || {...}` stubs.
    underneath and remains visible until the media is ready (no blank flash).
 3. **Input.** Inside a widget or audio rectangle, finger touches go to the media (controls,
    sliders, dragging, and also pinches that start there); slide-navigation tap zones do not
-   apply there. To zoom the page, pinch outside the media. *2.2:* the picture of a `video` or
+   apply there. To zoom the page, pinch outside the media. *2.3:* a two-finger pinch over a
+   widget zooms the page, unless the widget sets `bdlt.pinch = 'widget'` (section 4); one
+   finger stays the widget's. *2.2:* the picture of a `video` or
    `frames` box belongs to the page, as if the film were printed on it: pinch, pan, swipe and
    the tap zones work over it, and the film zooms with the page; only its control bar and play
    button take touches. A tap on the picture in the middle third of the screen plays and
